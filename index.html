@@ -916,7 +916,7 @@
         // Cấu trúc dữ liệu chuẩn ban đầu
         const defaultDatabase = {
             updatedAt: '2026-11-01T00:00:00.000Z',
-            coachPassword: 'namha',
+            coachPassword: 'namha2026',
             paymentConfig: {
                 bankId: 'OCB',
                 accountNo: '0004100031997002',
@@ -1037,7 +1037,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (!parsed.paymentConfig) parsed.paymentConfig = JSON.parse(JSON.stringify(defaultDatabase.paymentConfig));
-                    if (!parsed.coachPassword) parsed.coachPassword = localStorage.getItem(COACH_PASS_KEY) || 'namha2026';
+                    if (!parsed.coachPassword || parsed.coachPassword === 'namha') parsed.coachPassword = localStorage.getItem(COACH_PASS_KEY) || 'namha2026';
                     return parsed;
                 }
             } catch (e) {}
