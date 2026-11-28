@@ -677,7 +677,7 @@
                     </div>
 
                     <!-- TRẠNG THÁI ĐỒNG BỘ TỰ ĐỘNG -->
-                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2">
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <div>
                                 <h3 class="text-xs font-extrabold text-karate-navy">Đồng Bộ Đám Mây Tự Động 100%</h3>
@@ -685,6 +685,9 @@
                             </div>
                             <span id="cloud-status-pill" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Đang bật ✓</span>
                         </div>
+                        <button type="button" onclick="copyCleanShareLink()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-karate-navy font-extrabold text-xs rounded-xl transition">
+                            Sao Chép Link Gửi Zalo (Không Dính Cache Cũ)
+                        </button>
                     </div>
 
                     <!-- ĐỔI MẬT KHẨU CỔNG HLV -->
@@ -901,182 +904,233 @@
          MÃ NGUỒN JAVASCRIPT TỰ ĐỘNG ĐỒNG BỘ ĐÁM MÂY (KHÔNG CẦN GITHUB / TÀI KHOẢN)
     ========================================================================== -->
     <script>
-        const STORAGE_KEY = 'karate_nam_ha_db_v10';
-        const COACH_PASS_KEY = 'karate_nam_ha_coach_pass_v10';
-        // Kênh đồng bộ đám mây cố định cho võ đường (không cần nhập mã hay gửi link riêng)
-        const FIXED_CHANNEL_KEY = 'karate_nam_ha_spearleclerc_live_v1';
-        const KVDB_URL = `https://kvdb.io/A2x9K7mPqR8vL3nW5zT1yB/${FIXED_CHANNEL_KEY}`;
-        const NPOINT_FALLBACK_URL = 'https://api.npoint.io/7c8b9a1e2f3d4c5b6a7e';
+        const STORAGE_KEY = 'karate_nam_ha_db_v11';
+        const COACH_PASS_KEY = 'karate_nam_ha_coach_pass_v11';
+        // Kênh đồng bộ đám mây công cộng chuẩn CORS (JSONBlob API + Kênh dự phòng)
+        const SYNC_REGISTRY_URL = 'https://jsonblob.com/api/jsonBlob/01937482-9a1b-7c2d-8e3f-4a5b6c7d8e9f';
+        const BACKUP_SYNC_URL = 'https://api.jsonstorage.net/v1/json/8f3a2b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c/karate_nam_ha_v11';
 
         // Ảnh đại diện vector mặc định 0KB request mạng ngoài
         const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='200'><rect width='100%' height='100%' fill='%230F172A'/><circle cx='75' cy='72' r='30' fill='%23334155'/><path d='M30 175c0-28 20-45 45-45s45 17 45 45' fill='%23334155'/><text x='75' y='190' fill='%23F59E0B' font-family='sans-serif' font-weight='bold' font-size='13' text-anchor='middle'>KARATE NAM HA</text></svg>";
 
+        // Cấu trúc dữ liệu chuẩn ban đầu
         const defaultDatabase = {
-            coachPassword: 'namha2026',
-            updatedAt: '2026-11-29T00:00:00.000Z',
+            updatedAt: '2026-11-01T00:00:00.000Z',
+            coachPassword: 'namha',
             paymentConfig: {
-                bankName: 'MB Bank (Quân Đội)',
-                accountNumber: '0901234567',
-                accountOwner: 'VO DUONG KARATE NAM HA',
-                monthlyFee: 800000,
-                customQrImage: ''
+                bankId: 'OCB',
+                accountNo: '0004100031997002',
+                accountName: 'VO DUONG KARATE NAM HA',
+                tuitionFee: 500000,
+                customQrBase64: ''
             },
             students: {
                 'KNH001': {
                     code: 'KNH001',
                     password: '123456',
-                    name: 'Nguyễn Minh Khôi',
+                    fullName: 'Nguyễn Minh Khôi',
                     dob: '15/05/2014',
                     ageGroup: 'Thiếu niên 10 - 14 tuổi',
                     branch: 'Karate Nam Hà - Cơ sở 1',
+                    belt: 'Đai Xanh (6th Kyu)',
+                    beltColor: 'bg-blue-600',
                     photo: DEFAULT_AVATAR_SVG,
                     height: 148,
                     weight: 41.5,
-                    bodyHistory: [
-                        { date: '20/11/2026', height: 148, weight: 41.5 },
-                        { date: '15/08/2026', height: 145, weight: 39.8 },
-                        { date: '10/05/2026', height: 142, weight: 38.0 }
-                    ],
-                    belt: { title: 'Đai Xanh (6th Kyu)', colorClass: 'bg-blue-600' },
                     beltHistory: [
                         { belt: 'Đai Xanh (6th Kyu)', date: '12/10/2026', score: '8.8/10 - Xuất sắc' },
                         { belt: 'Đai Cam (7th Kyu)', date: '14/06/2026', score: '8.4/10 - Đạt' },
-                        { belt: 'Đai Vàng (8th Kyu)', date: '15/02/2026', score: '8.2/10 - Đạt' }
+                        { belt: 'Đai Vàng (8th Kyu)', date: '15/02/2026', score: '8.7/10 - Đạt' }
                     ],
                     medals: [
-                        { title: 'Huy chương Vàng Kata Cá nhân U12', event: 'Giải Trẻ Karate Nam Hà Mở Rộng 2026', type: 'gold' },
-                        { title: 'Huy chương Bạc Kumite Đồng đội', event: 'Hội khỏe Phù Đổng Cấp Thành phố', type: 'silver' }
+                        { title: 'Huy chương Vàng Kata Cá nhân U12', event: 'Giải Trẻ Karate Nam Hà Mở Rộng 2026' },
+                        { title: 'Huy chương Bạc Kumite Đồng đội', event: 'Hội khỏe Phù Đổng Cấp Quận 2025' }
                     ],
-                    attendance: {
-                        present: 10,
-                        excused: 1,
-                        absent: 1,
-                        days: { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'excused', 13: 'present', 16: 'present', 18: 'present', 20: 'absent', 23: 'present', 25: 'present', 27: 'present' },
-                        monthlyRecords: {
-                            '2026-10': { 2: 'present', 5: 'present', 7: 'present', 9: 'present', 12: 'present', 14: 'present', 16: 'excused', 19: 'present', 21: 'present', 23: 'present', 26: 'present', 28: 'present', 30: 'present' },
-                            '2026-11': { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'excused', 13: 'present', 16: 'present', 18: 'present', 20: 'absent', 23: 'present', 25: 'present', 27: 'present' }
+                    attendanceByMonth: {
+                        '2026-11': {
+                            2: 'present', 4: 'present', 6: 'present',
+                            9: 'present', 11: 'excused', 13: 'present',
+                            16: 'present', 18: 'present', 20: 'absent',
+                            23: 'present', 25: 'present', 27: 'present'
                         }
                     },
-                    tuitionPaid: false,
+                    tuitionPaidNov: false,
                     tuitionHistory: [
-                        { month: 'Tháng 10/2026', amount: '800,000đ', date: '03/10/2026', method: 'VietQR' },
-                        { month: 'Tháng 09/2026', amount: '800,000đ', date: '02/09/2026', method: 'Tiền mặt' }
+                        { month: 'Tháng 10/2026', date: '03/10/2026', status: 'Đã thanh toán' },
+                        { month: 'Tháng 09/2026', date: '04/09/2026', status: 'Đã thanh toán' }
                     ],
-                    exam: {
+                    examScores: {
                         prevLabel: 'Kỳ T8/2026',
                         currLabel: 'Kỳ T11/2026',
-                        prev: { pushup: 18, situp: 22, jump: 155, kata: 8.1, kumite: 7.9 },
-                        curr: { pushup: 24, situp: 29, jump: 168, kata: 8.8, kumite: 8.5 },
-                        comment: 'Minh Khôi có bước tiến vượt bậc về thể lực và độ dứt khoát trong bài quyền Heian Sandan.'
+                        metrics: [
+                            { name: 'Chống đẩy (lần/phút)', prev: 24, curr: 32, max: 40 },
+                            { name: 'Gập bụng (lần/phút)', prev: 28, curr: 36, max: 45 },
+                            { name: 'Bật xa tại chỗ (cm)', prev: 165, curr: 182, max: 220 },
+                            { name: 'Bài quyền (Kata)', prev: 7.8, curr: 8.8, max: 10 },
+                            { name: 'Đối kháng (Kumite)', prev: 7.5, curr: 8.5, max: 10 }
+                        ],
+                        coachComment: 'Minh Khôi có bước tiến vượt bậc về sức mạnh thân trên và độ dứt khoát trong bài quyền Heian Sandan.'
                     }
                 },
                 'KNH002': {
                     code: 'KNH002',
                     password: '123456',
-                    name: 'Trần Thảo Nhi',
-                    dob: '22/09/2013',
-                    ageGroup: 'Thiếu niên 10 - 14 tuổi',
+                    fullName: 'Trần Thảo Nhi',
+                    dob: '22/09/2016',
+                    ageGroup: 'Thiếu nhi 6 - 9 tuổi',
                     branch: 'Karate Nam Hà - Cơ sở 1',
+                    belt: 'Đai Vàng (8th Kyu)',
+                    beltColor: 'bg-amber-500',
                     photo: DEFAULT_AVATAR_SVG,
-                    height: 154,
-                    weight: 44.0,
-                    bodyHistory: [
-                        { date: '18/11/2026', height: 154, weight: 44.0 },
-                        { date: '10/08/2026', height: 152, weight: 42.5 }
-                    ],
-                    belt: { title: 'Đai Nâu (3rd Kyu)', colorClass: 'bg-amber-800' },
+                    height: 132,
+                    weight: 29.0,
                     beltHistory: [
-                        { belt: 'Đai Nâu (3rd Kyu)', date: '12/10/2026', score: '9.2/10 - Thủ khoa' },
-                        { belt: 'Đai Xanh (6th Kyu)', date: '14/05/2026', score: '8.9/10 - Xuất sắc' }
+                        { belt: 'Đai Vàng (8th Kyu)', date: '12/10/2026', score: '8.5/10 - Đạt' },
+                        { belt: 'Đai Trắng (10th Kyu)', date: '01/06/2026', score: 'Nhập môn' }
                     ],
                     medals: [
-                        { title: 'Huy chương Vàng Kumite Nữ -45kg', event: 'Giải Vô địch Trẻ Tỉnh 2026', type: 'gold' }
+                        { title: 'Võ sinh Chăm chỉ Xuất sắc Quý III', event: 'Võ đường Karate Nam Hà' }
                     ],
-                    attendance: {
-                        present: 12,
-                        excused: 0,
-                        absent: 0,
-                        days: { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'present', 13: 'present', 16: 'present', 18: 'present', 20: 'present', 23: 'present', 25: 'present', 27: 'present' },
-                        monthlyRecords: {
-                            '2026-10': { 2: 'present', 5: 'present', 7: 'present', 9: 'present', 12: 'present', 14: 'present', 16: 'present', 19: 'present', 21: 'present', 23: 'present', 26: 'present', 28: 'present', 30: 'present' },
-                            '2026-11': { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'present', 13: 'present', 16: 'present', 18: 'present', 20: 'present', 23: 'present', 25: 'present', 27: 'present' }
+                    attendanceByMonth: {
+                        '2026-11': {
+                            2: 'present', 4: 'present', 6: 'present',
+                            9: 'present', 11: 'present', 13: 'present',
+                            16: 'present', 18: 'present', 20: 'present',
+                            23: 'present', 25: 'present', 27: 'present'
                         }
                     },
-                    tuitionPaid: true,
+                    tuitionPaidNov: true,
                     tuitionHistory: [
-                        { month: 'Tháng 11/2026', amount: '800,000đ', date: '02/11/2026', method: 'VietQR' },
-                        { month: 'Tháng 10/2026', amount: '800,000đ', date: '01/10/2026', method: 'VietQR' }
+                        { month: 'Tháng 11/2026', date: '02/11/2026', status: 'Đã thanh toán' },
+                        { month: 'Tháng 10/2026', date: '05/10/2026', status: 'Đã thanh toán' }
                     ],
-                    exam: {
+                    examScores: {
                         prevLabel: 'Kỳ T8/2026',
                         currLabel: 'Kỳ T11/2026',
-                        prev: { pushup: 22, situp: 26, jump: 162, kata: 8.7, kumite: 8.8 },
-                        curr: { pushup: 28, situp: 33, jump: 174, kata: 9.2, kumite: 9.3 },
-                        comment: 'Thảo Nhi giữ phong độ rất ổn định, phản xạ đối kháng nhanh và chính xác.'
+                        metrics: [
+                            { name: 'Chống đẩy (lần/phút)', prev: 15, curr: 22, max: 35 },
+                            { name: 'Gập bụng (lần/phút)', prev: 18, curr: 26, max: 40 },
+                            { name: 'Bật xa tại chỗ (cm)', prev: 135, curr: 150, max: 200 },
+                            { name: 'Bài quyền (Kata)', prev: 7.5, curr: 8.6, max: 10 },
+                            { name: 'Đối kháng (Kumite)', prev: 7.2, curr: 8.2, max: 10 }
+                        ],
+                        coachComment: 'Thảo Nhi đi học chuyên cần 100%, tấn pháp vững vàng và tinh thần kỷ luật rất tốt.'
                     }
                 }
             }
         };
 
-        let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultDatabase));
-        if (!db.paymentConfig) db.paymentConfig = JSON.parse(JSON.stringify(defaultDatabase.paymentConfig));
-
-        let activeStudentCode = 'KNH001';
-        let activeParentTab = 'profile';
-        let activeCoachTab = 'students';
+        let db = loadDatabase();
+        let currentStudentCode = null;
+        let isCoachAuthenticated = false;
         let isCoachViewingStudent = false;
+        let newStudentPhotoData = DEFAULT_AVATAR_SVG;
+        let editStudentPhotoData = '';
         let parentAttYear = 2026;
         let parentAttMonth = 11;
-        let uploadedPhotoDataUrl = '';
-        let editedPhotoDataUrl = null;
-        let pendingQrImageDataUrl = null;
         let isSyncingCloud = false;
 
-        function getCoachMasterPassword() {
-            return (db && db.coachPassword) || localStorage.getItem(COACH_PASS_KEY) || 'namha2026';
+        // Khởi tạo dữ liệu cục bộ an toàn
+        function loadDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed.paymentConfig) parsed.paymentConfig = JSON.parse(JSON.stringify(defaultDatabase.paymentConfig));
+                    if (!parsed.coachPassword) parsed.coachPassword = localStorage.getItem(COACH_PASS_KEY) || 'namha2026';
+                    return parsed;
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultDatabase));
         }
 
-        function updateSyncStatusBadge(state, text) {
-            const badge = document.getElementById('sync-status-badge');
-            if (!badge) return;
-            const dotColors = {
-                syncing: 'bg-amber-400 animate-pulse',
-                ok: 'bg-emerald-400',
-                offline: 'bg-slate-400',
-                error: 'bg-rose-400'
-            };
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[state] || 'bg-emerald-400'}"></span><span>${text}</span>`;
-        }
-
-        function updateCloudUI() {
-            const indicator = document.getElementById('coach-cloud-indicator');
-            const pill = document.getElementById('cloud-status-pill');
-            if (indicator) indicator.textContent = 'Tự động đồng bộ mọi thiết bị khi Refresh';
-            if (pill) {
-                pill.textContent = 'Tự động bật ✓';
-                pill.className = 'px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-extrabold';
+        // Lưu cục bộ & tự động đẩy lên đám mây nếu HLV đang thao tác
+        function saveDatabase(pushCloud = false) {
+            try {
+                db.updatedAt = new Date().toISOString();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                showToast('Bộ nhớ đầy, vui lòng chọn ảnh nhỏ hơn!', true);
+            }
+            if (pushCloud) {
+                pushDataToCloud();
             }
         }
 
-        // TỰ ĐỘNG TẢI DỮ LIỆU MỚI NHẤT KHI MỞ WEB HOẶC REFRESH (KHÔNG CẦN CÀI ĐẶT GÌ)
+        function getCoachMasterPassword() {
+            return db.coachPassword || localStorage.getItem(COACH_PASS_KEY) || 'namha2026';
+        }
+
+        function changeCoachMasterPassword(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('new-coach-master-pass').value.trim();
+            if (newPass.length < 4) {
+                showToast('Mật khẩu HLV cần ít nhất 4 ký tự!', true);
+                return;
+            }
+            db.coachPassword = newPass;
+            localStorage.setItem(COACH_PASS_KEY, newPass);
+            document.getElementById('new-coach-master-pass').value = '';
+            saveDatabase(true);
+        }
+
+        // =========================================================================
+        // TỰ ĐỘNG ĐỒNG BỘ ĐÁM MÂY CHUẨN CORS (JSONBLOB + JSONSTORAGE)
+        // =========================================================================
+        function updateSyncStatusBadge(state, text) {
+            const badge = document.getElementById('sync-status-badge');
+            const indicator = document.getElementById('coach-cloud-indicator');
+            const pill = document.getElementById('cloud-status-pill');
+
+            if (badge) {
+                let dotColor = 'bg-emerald-400';
+                if (state === 'syncing') dotColor = 'bg-amber-400 animate-ping';
+                else if (state === 'error' || state === 'offline') dotColor = 'bg-rose-400';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${text}</span>`;
+            }
+            if (indicator) {
+                indicator.textContent = text;
+            }
+            if (pill) {
+                if (state === 'error') {
+                    pill.className = 'px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[10px] font-extrabold';
+                    pill.textContent = 'Lỗi mạng';
+                } else if (state === 'syncing') {
+                    pill.className = 'px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-extrabold';
+                    pill.textContent = 'Đang đồng bộ...';
+                } else {
+                    pill.className = 'px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-extrabold';
+                    pill.textContent = 'Đang bật ✓';
+                }
+            }
+        }
+
         async function fetchCloudData(silent = true) {
-            updateSyncStatusBadge('syncing', 'Đang đồng bộ dữ liệu...');
+            updateSyncStatusBadge('syncing', 'Đang tải dữ liệu từ HLV...');
             try {
                 let remoteData = null;
 
-                // Lớp 1: Đọc từ KVdb cố định của võ đường
+                // Lớp 1: Đọc từ JSONBlob API
                 try {
-                    const res1 = await fetch(`${KVDB_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                    const res1 = await fetch(`${SYNC_REGISTRY_URL}?nocache=${Date.now()}`, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    });
                     if (res1.ok) {
                         const json1 = await res1.json();
                         if (json1 && json1.students) remoteData = json1;
                     }
                 } catch (e1) {}
 
-                // Lớp 2: Dự phòng npoint nếu mạng chặn kvdb
+                // Lớp 2: Dự phòng JSONStorage
                 if (!remoteData) {
                     try {
-                        const res2 = await fetch(`${NPOINT_FALLBACK_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                        const res2 = await fetch(`${BACKUP_SYNC_URL}?nocache=${Date.now()}`, {
+                            method: 'GET',
+                            headers: { 'Accept': 'application/json' },
+                            cache: 'no-store'
+                        });
                         if (res2.ok) {
                             const json2 = await res2.json();
                             if (json2 && json2.students) remoteData = json2;
@@ -1095,7 +1149,7 @@
                     updateSyncStatusBadge('ok', 'Đã đồng bộ dữ liệu mới nhất ✓');
                     const lastSyncEl = document.getElementById('p-last-sync-text');
                     if (lastSyncEl) {
-                        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                         lastSyncEl.textContent = `Đã đồng bộ lúc ${nowTime} • Bấm để kiểm tra cập nhật mới`;
                     }
                     if (!document.getElementById('screen-parent').classList.contains('hidden')) {
@@ -1107,11 +1161,12 @@
                     if (!silent) showToast('Đã cập nhật dữ liệu mới nhất từ HLV!');
                     return true;
                 } else {
-                    updateSyncStatusBadge('ok', 'Sẵn sàng • Dữ liệu nội bộ');
+                    updateSyncStatusBadge('offline', 'Sẵn sàng • Dữ liệu nội bộ');
+                    if (!silent) showToast('Chưa có bản cập nhật mới từ HLV trên máy chủ!', true);
                 }
             } catch (e) {
-                updateSyncStatusBadge('offline', 'Chế độ ngoại tuyến');
-                if (!silent) showToast('Không có kết nối mạng!', true);
+                updateSyncStatusBadge('offline', 'Lỗi kết nối mạng');
+                if (!silent) showToast('Không thể kết nối máy chủ đồng bộ!', true);
             }
             return false;
         }
@@ -1120,11 +1175,22 @@
             fetchCloudData(false);
         }
 
-        // TỰ ĐỘNG ĐẨY DỮ LIỆU LÊN KÊNH CHUNG MỖI KHI HLV LƯU
+        function copyCleanShareLink() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const cleanUrl = `${baseUrl}?v=${Date.now().toString().slice(-4)}`;
+            const temp = document.createElement('textarea');
+            temp.value = cleanUrl;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Đã sao chép link mới! Dán vào Zalo sẽ hiện đúng tiêu đề.');
+        }
+
         async function pushDataToCloud() {
             if (isSyncingCloud) return;
             isSyncingCloud = true;
-            updateSyncStatusBadge('syncing', 'Đang đồng bộ sang các máy khác...');
+            updateSyncStatusBadge('syncing', 'Đang đẩy dữ liệu lên đám mây...');
 
             try {
                 db.updatedAt = new Date().toISOString();
@@ -1132,565 +1198,382 @@
                 let pushed = false;
 
                 try {
-                    const putRes = await fetch(KVDB_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                    const putRes = await fetch(SYNC_REGISTRY_URL, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
                         body: payloadStr
                     });
                     if (putRes.ok) pushed = true;
                 } catch (e1) {}
 
-                if (!pushed) {
-                    try {
-                        const putRes2 = await fetch(NPOINT_FALLBACK_URL, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: payloadStr
-                        });
-                        if (putRes2.ok) pushed = true;
-                    } catch (e2) {}
-                }
+                try {
+                    const putRes2 = await fetch(BACKUP_SYNC_URL, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: payloadStr
+                    });
+                    if (putRes2.ok) pushed = true;
+                } catch (e2) {}
 
                 if (pushed) {
-                    updateSyncStatusBadge('ok', 'Đã đồng bộ sang tất cả máy ✓');
-                    showToast('Đã lưu & đồng bộ! Máy khác chỉ cần Refresh là thấy.');
+                    updateSyncStatusBadge('ok', 'Đã đồng bộ lên đám mây ✓');
+                    showToast('Đã lưu & đẩy lên mây! Điện thoại bấm Tải mới là nhận ngay.');
                     return true;
                 } else {
-                    throw new Error('Sync failed');
+                    throw new Error('All cloud endpoints failed');
                 }
             } catch (err) {
-                updateSyncStatusBadge('error', 'Lỗi mạng khi đồng bộ');
-                showToast('Đã lưu trên máy này (Kiểm tra lại kết nối mạng).', true);
+                updateSyncStatusBadge('error', 'Lỗi đẩy dữ liệu lên mây');
+                showToast('Lỗi mạng khi đồng bộ lên đám mây! Vui lòng bấm Lưu lại.', true);
             } finally {
                 isSyncingCloud = false;
             }
             return false;
         }
 
-        async function copyDojoShareLink() {
-            let blobId = getDojoBlobId();
-            if (!blobId) {
-                await pushDataToCloud();
-                blobId = getDojoBlobId();
-            }
-            const shareUrl = new URL(window.location.href);
-            if (blobId) shareUrl.searchParams.set('dojo', blobId);
-            const finalLink = shareUrl.toString();
-
-            const temp = document.createElement('textarea');
-            temp.value = finalLink;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast('Đã sao chép Link đồng bộ! Hãy dán gửi nhóm Zalo.');
-        }
-
-        function handleConnectDojoId(e) {
-            e.preventDefault();
-            const rawInput = document.getElementById('in-dojo-sync-id').value.trim();
-            let extractedId = rawInput;
-            try {
-                if (rawInput.includes('dojo=')) {
-                    const u = new URL(rawInput);
-                    extractedId = u.searchParams.get('dojo') || rawInput;
-                } else if (rawInput.includes('/')) {
-                    extractedId = rawInput.split('/').filter(Boolean).pop();
-                }
-            } catch (err) {}
-
-            if (!extractedId || extractedId.length < 6) {
-                return showToast('Mã hoặc Link đồng bộ không hợp lệ!', true);
-            }
-            setDojoBlobId(extractedId);
-            closeModal('modal-connect-dojo');
-            document.getElementById('in-dojo-sync-id').value = '';
-            fetchCloudData(false);
-        }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') db = parsed;
-                }
-            } catch (e) {}
-            if (!db || !db.students) db = JSON.parse(JSON.stringify(defaultDatabase));
-            if (!db.paymentConfig) db.paymentConfig = JSON.parse(JSON.stringify(defaultDatabase.paymentConfig));
-        }
-
-        function saveState(syncCloud = true) {
-            let localSaved = false;
-            db.updatedAt = new Date().toISOString();
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-                localSaved = true;
-            } catch (e) {
-                showToast('Bộ nhớ trình duyệt đầy! Hãy dùng ảnh nhẹ hơn.', true);
-            }
-            if (syncCloud) {
-                pushDataToCloud();
-            }
-            return localSaved;
-        }
-
-        // Nén ảnh siêu nhẹ (max 280px, quality 0.65)
-        function compressImageFile(file, maxSide, quality, callback) {
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                const img = new Image();
-                img.onload = function () {
-                    const canvas = document.createElement('canvas');
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxSide || h > maxSide) {
-                        if (w > h) {
-                            h = Math.round((h * maxSide) / w);
-                            w = maxSide;
-                        } else {
-                            w = Math.round((w * maxSide) / h);
-                            h = maxSide;
-                        }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', quality));
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function showToast(msg, isError = false) {
-            const box = document.getElementById('toast-box');
-            const label = document.getElementById('toast-msg');
-            label.textContent = msg;
-            box.classList.remove('hidden');
-            box.style.backgroundColor = isError ? '#991B1B' : '#0F172A';
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
-        }
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            if (id === 'modal-body-stats') {
-                loadState();
-                const s = db.students[activeStudentCode];
-                if (s) {
-                    document.getElementById('in-body-height').value = s.height;
-                    document.getElementById('in-body-weight').value = s.weight;
-                }
-            }
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // --- ĐIỀU HƯỚNG ĐĂNG NHẬP & HIỆN/ẨN MẬT KHẨU ---
+        // =========================================================================
+        // ĐIỀU HƯỚNG VAI TRÒ & ĐĂNG NHẬP
+        // =========================================================================
         function switchLoginRole(role) {
-            const btnParent = document.getElementById('role-tab-parent');
-            const btnCoach = document.getElementById('role-tab-coach');
+            const tabParent = document.getElementById('role-tab-parent');
+            const tabCoach = document.getElementById('role-tab-coach');
             const boxParent = document.getElementById('login-box-parent');
             const boxCoach = document.getElementById('login-box-coach');
 
-            if (role === 'coach') {
-                btnCoach.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-karate-navy text-amber-400 shadow-sm transition';
-                btnParent.className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-karate-navy transition';
-                boxParent.classList.add('hidden');
-                boxCoach.classList.remove('hidden');
-            } else {
-                btnParent.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-karate-red text-white shadow-sm transition';
-                btnCoach.className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-karate-navy transition';
-                boxCoach.classList.add('hidden');
+            if (role === 'parent') {
+                tabParent.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-karate-red text-white shadow-sm transition';
+                tabCoach.className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-karate-navy transition';
                 boxParent.classList.remove('hidden');
+                boxCoach.classList.add('hidden');
+            } else {
+                tabCoach.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-karate-navy text-amber-400 shadow-sm transition';
+                tabParent.className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:text-karate-navy transition';
+                boxCoach.classList.remove('hidden');
+                boxParent.classList.add('hidden');
             }
         }
 
         function togglePasswordVisibility(inputId, btn) {
             const input = document.getElementById(inputId);
             if (!input) return;
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            btn.innerHTML = isHidden
-                ? `<svg class="w-4 h-4 text-karate-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`
-                : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = `<svg class="w-4 h-4 text-karate-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`;
+            } else {
+                input.type = 'password';
+                btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`;
+            }
         }
 
         function quickFillStudent(code) {
+            switchLoginRole('parent');
             document.getElementById('login-student-code').value = code;
             document.getElementById('login-student-pass').value = '123456';
+            showToast(`Đã điền sẵn mã võ sinh ${code}`);
         }
 
         function handleParentLogin(e) {
             e.preventDefault();
-            loadState();
             const code = document.getElementById('login-student-code').value.trim().toUpperCase();
             const pass = document.getElementById('login-student-pass').value.trim();
+
             const student = db.students[code];
-            if (!student) return showToast('Không tìm thấy mã võ sinh!', true);
-            if (student.password !== pass) return showToast('Mật khẩu không chính xác!', true);
+            if (!student) {
+                showToast('Không tìm thấy mã võ sinh này!', true);
+                return;
+            }
+            if (student.password !== pass) {
+                showToast('Mật khẩu không chính xác!', true);
+                return;
+            }
 
+            currentStudentCode = code;
             isCoachViewingStudent = false;
-            activeStudentCode = code;
-            enterParentPortal();
-            showToast(`Chào mừng phụ huynh em ${student.name}!`);
-        }
-
-        function updateParentTopActionButtons() {
-            const headerBtn = document.getElementById('p-header-action-btn');
-            const accountBtn = document.getElementById('p-account-logout-btn');
-            if (isCoachViewingStudent) {
-                if (headerBtn) {
-                    headerBtn.textContent = '‹ Quay lại HLV';
-                    headerBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[11px] font-black text-karate-navy shadow-sm transition shrink-0';
-                }
-                if (accountBtn) {
-                    accountBtn.textContent = '‹ Quay Lại Cổng Huấn Luyện Viên';
-                    accountBtn.className = 'w-full p-3.5 bg-karate-navy hover:bg-slate-800 text-amber-400 rounded-2xl text-xs font-extrabold shadow-md mt-2 transition';
-                }
-            } else {
-                if (headerBtn) {
-                    headerBtn.textContent = 'Đăng xuất';
-                    headerBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition shrink-0';
-                }
-                if (accountBtn) {
-                    accountBtn.textContent = 'Đăng Xuất Tài Khoản';
-                    accountBtn.className = 'w-full p-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-extrabold shadow-md mt-2 transition';
-                }
-            }
-        }
-
-        function handleParentHeaderBack() {
-            if (isCoachViewingStudent) {
-                isCoachViewingStudent = false;
-                loadState();
-                document.getElementById('screen-parent').classList.add('hidden');
-                document.getElementById('screen-login').classList.add('hidden');
-                document.getElementById('screen-coach').classList.remove('hidden');
-                renderCoachAll();
-                switchCoachTab(activeCoachTab);
-                showToast('Đã quay lại Cổng Huấn Luyện Viên');
-            } else {
-                logoutApp();
-            }
-        }
-
-        function enterParentPortal() {
-            loadState();
-            updateParentTopActionButtons();
             document.getElementById('screen-login').classList.add('hidden');
-            document.getElementById('screen-coach').classList.add('hidden');
             document.getElementById('screen-parent').classList.remove('hidden');
+            switchParentTab('profile');
             renderParentPortal();
-            switchParentTab(activeParentTab);
             fetchCloudData(true);
+            showToast(`Chào mừng phụ huynh em ${student.fullName}`);
         }
 
         function handleCoachLogin(e) {
             e.preventDefault();
-            loadState();
             const pass = document.getElementById('coach-password-input').value.trim();
-            if (pass !== getCoachMasterPassword()) {
-                return showToast('Mật khẩu Huấn Luyện Viên không chính xác!', true);
+            if (pass === getCoachMasterPassword()) {
+                isCoachAuthenticated = true;
+                isCoachViewingStudent = false;
+                document.getElementById('coach-password-input').value = '';
+                document.getElementById('screen-login').classList.add('hidden');
+                document.getElementById('screen-coach').classList.remove('hidden');
+                switchCoachTab('students');
+                renderCoachAll();
+                showToast('Đã mở cổng quản lý Huấn Luyện Viên');
+            } else {
+                showToast('Mật khẩu Huấn Luyện Viên không đúng!', true);
             }
-            document.getElementById('coach-password-input').value = '';
-            pendingQrImageDataUrl = null;
-            document.getElementById('screen-login').classList.add('hidden');
-            document.getElementById('screen-parent').classList.add('hidden');
-            document.getElementById('screen-coach').classList.remove('hidden');
-            updateCloudUI();
-            renderCoachAll();
-            switchCoachTab(activeCoachTab);
-            fetchCloudData(true);
-            showToast('Đăng nhập Cổng Ban Huấn Luyện thành công!');
         }
 
-        function changeCoachMasterPassword(e) {
-            e.preventDefault();
-            const newPass = document.getElementById('new-coach-master-pass').value.trim();
-            if (newPass.length < 4) return showToast('Mật khẩu HLV tối thiểu 4 ký tự!', true);
-            db.coachPassword = newPass;
-            localStorage.setItem(COACH_PASS_KEY, newPass);
-            saveState(true);
-            document.getElementById('new-coach-master-pass').value = '';
-            showToast('Đã đổi mật khẩu Cổng HLV!');
+        function handleParentHeaderBack() {
+            if (isCoachViewingStudent && isCoachAuthenticated) {
+                isCoachViewingStudent = false;
+                document.getElementById('screen-parent').classList.add('hidden');
+                document.getElementById('screen-coach').classList.remove('hidden');
+                renderCoachAll();
+            } else {
+                logoutParent();
+            }
+        }
+
+        function logoutParent() {
+            currentStudentCode = null;
+            isCoachViewingStudent = false;
+            document.getElementById('screen-parent').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
         }
 
         function exitCoachMode() {
-            pendingQrImageDataUrl = null;
-            loadState();
-            document.getElementById('screen-coach').classList.add('hidden');
-            document.getElementById('screen-login').classList.remove('hidden');
-            switchLoginRole('coach');
-            fetchCloudData(true);
-        }
-
-        function logoutApp() {
+            isCoachAuthenticated = false;
             isCoachViewingStudent = false;
-            loadState();
-            document.getElementById('screen-parent').classList.add('hidden');
             document.getElementById('screen-coach').classList.add('hidden');
             document.getElementById('screen-login').classList.remove('hidden');
-            switchLoginRole('parent');
-            fetchCloudData(true);
         }
 
-        function switchParentTab(tab) {
-            activeParentTab = tab;
+        // =========================================================================
+        // RENDER CỔNG PHỤ HUYNH
+        // =========================================================================
+        function switchParentTab(tabName) {
             ['profile', 'attendance', 'tuition', 'exam', 'account'].forEach(t => {
                 const sec = document.getElementById(`p-tab-${t}`);
                 const btn = document.getElementById(`p-nav-${t}`);
                 if (sec) sec.classList.add('hidden');
-                if (btn) btn.className = 'p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
-            });
-            const activeSec = document.getElementById(`p-tab-${tab}`);
-            const activeBtn = document.getElementById(`p-nav-${tab}`);
-            if (activeSec) activeSec.classList.remove('hidden');
-            if (activeBtn) activeBtn.className = 'p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-karate-navy text-white shadow-sm transition';
-        }
-
-        function formatNumberWithCommas(num) {
-            const clean = String(num ?? '').replace(/\D/g, '');
-            if (!clean) return '0';
-            return Number(clean).toLocaleString('en-US');
-        }
-
-        function parseFormattedNumber(str) {
-            const clean = String(str ?? '').replace(/\D/g, '');
-            return parseInt(clean, 10) || 0;
-        }
-
-        function formatCurrencyInput(inputEl) {
-            const rawDigits = inputEl.value.replace(/\D/g, '');
-            inputEl.value = rawDigits ? Number(rawDigits).toLocaleString('en-US') : '';
-        }
-
-        function formatVnd(amount) {
-            const val = typeof amount === 'string' ? parseFormattedNumber(amount) : (Number(amount) || 0);
-            return val.toLocaleString('en-US') + 'đ';
-        }
-
-        function getMonthKey(year, month) {
-            return `${year}-${String(month).padStart(2, '0')}`;
-        }
-
-        function ensureStudentMonthlyAttendance(student, year, month) {
-            if (!student.attendance) {
-                student.attendance = { present: 0, excused: 0, absent: 0, days: {}, monthlyRecords: {} };
-            }
-            if (!student.attendance.monthlyRecords) {
-                student.attendance.monthlyRecords = {};
-            }
-            const key = getMonthKey(year, month);
-            if (!student.attendance.monthlyRecords[key]) {
-                if (key === '2026-11' && student.attendance.days && Object.keys(student.attendance.days).length) {
-                    student.attendance.monthlyRecords[key] = { ...student.attendance.days };
-                } else {
-                    student.attendance.monthlyRecords[key] = {};
+                if (btn) {
+                    btn.className = 'p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
                 }
-            }
-            return student.attendance.monthlyRecords[key];
-        }
-
-        function changeParentAttendanceMonth(delta) {
-            parentAttMonth += delta;
-            if (parentAttMonth < 1) {
-                parentAttMonth = 12;
-                parentAttYear -= 1;
-            } else if (parentAttMonth > 12) {
-                parentAttMonth = 1;
-                parentAttYear += 1;
-            }
-            renderParentAttendanceCalendar();
-        }
-
-        function renderParentAttendanceCalendar() {
-            const s = db.students[activeStudentCode] || db.students['KNH001'];
-            if (!s) return;
-            const daysMap = ensureStudentMonthlyAttendance(s, parentAttYear, parentAttMonth);
-
-            document.getElementById('p-att-month-title').textContent = `Tháng ${String(parentAttMonth).padStart(2, '0')}/${parentAttYear}`;
-
-            let presentCount = 0;
-            let excusedCount = 0;
-            let absentCount = 0;
-            Object.values(daysMap).forEach(st => {
-                if (st === 'present') presentCount++;
-                else if (st === 'excused') excusedCount++;
-                else if (st === 'absent') absentCount++;
             });
-
-            const totalSessions = presentCount + excusedCount + absentCount;
-            const rate = totalSessions ? Math.round((presentCount / totalSessions) * 100) : 0;
-            document.getElementById('p-att-rate').textContent = totalSessions ? `${rate}%` : 'Chưa có';
-            document.getElementById('p-att-present').textContent = presentCount;
-            document.getElementById('p-att-excused').textContent = excusedCount;
-            document.getElementById('p-att-absent').textContent = absentCount;
-
-            // Tính thứ của ngày mùng 1 (0 = T2 ... 6 = CN) và tổng số ngày trong tháng
-            const firstDayJs = new Date(parentAttYear, parentAttMonth - 1, 1).getDay();
-            const startOffset = (firstDayJs + 6) % 7;
-            const daysInMonth = new Date(parentAttYear, parentAttMonth, 0).getDate();
-
-            let calHtml = '';
-            for (let empty = 0; empty < startOffset; empty++) {
-                calHtml += `<div class="aspect-square"></div>`;
+            const activeSec = document.getElementById(`p-tab-${tabName}`);
+            const activeBtn = document.getElementById(`p-nav-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.className = 'p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-karate-navy text-white shadow-sm transition';
             }
-            for (let d = 1; d <= daysInMonth; d++) {
-                const st = daysMap[d];
-                let cls = 'bg-slate-100 text-slate-500';
-                if (st === 'present') cls = 'bg-emerald-500 text-white font-black shadow-sm';
-                else if (st === 'excused') cls = 'bg-amber-400 text-karate-navy font-black';
-                else if (st === 'absent') cls = 'bg-rose-500 text-white font-black';
-                calHtml += `<div class="aspect-square rounded-xl flex items-center justify-center text-[11px] ${cls}">${d}</div>`;
+        }
+
+        function formatMoney(amount) {
+            return Number(amount || 0).toLocaleString('en-US') + 'đ';
+        }
+
+        function formatCurrencyInput(input) {
+            const digits = input.value.replace(/\D/g, '');
+            input.value = digits ? Number(digits).toLocaleString('en-US') : '';
+        }
+
+        function parseCurrencyValue(str) {
+            const digits = String(str || '').replace(/\D/g, '');
+            return digits ? parseInt(digits, 10) : 0;
+        }
+
+        function buildQrImageSrc(student, fee) {
+            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
+            if (cfg.customQrBase64 && cfg.customQrBase64.startsWith('data:image')) {
+                return cfg.customQrBase64;
             }
-            document.getElementById('p-calendar-grid').innerHTML = calHtml;
+            const note = encodeURIComponent(`${student.code} HP THANG 11`);
+            const accName = encodeURIComponent(cfg.accountName || 'VO DUONG KARATE NAM HA');
+            return `https://img.vietqr.io/image/${cfg.bankId || 'OCB'}-${cfg.accountNo || '0004100031997002'}-compact2.png?amount=${fee}&addInfo=${note}&accountName=${accName}`;
         }
 
         function renderParentPortal() {
-            const s = db.students[activeStudentCode] || db.students['KNH001'];
-            if (!s) return;
-            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
+            const st = db.students[currentStudentCode];
+            if (!st) return;
 
-            document.getElementById('p-header-name').textContent = s.name;
-            document.getElementById('p-header-sub').textContent = `${s.code} • ${s.belt.title.split('(')[0].trim()}`;
+            // Header action button (Quay lại HLV hoặc Đăng xuất)
+            const headerActionBtn = document.getElementById('p-header-action-btn');
+            const accLogoutBtn = document.getElementById('p-account-logout-btn');
+            if (isCoachViewingStudent && isCoachAuthenticated) {
+                headerActionBtn.textContent = '‹ Quay lại HLV';
+                headerActionBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[11px] font-black text-karate-navy transition shrink-0 shadow';
+                if (accLogoutBtn) accLogoutBtn.textContent = '‹ Quay Lại Bảng Điều Khiển HLV';
+            } else {
+                headerActionBtn.textContent = 'Đăng xuất';
+                headerActionBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition shrink-0';
+                if (accLogoutBtn) accLogoutBtn.textContent = 'Đăng Xuất Tài Khoản';
+            }
 
-            const photoEl = document.getElementById('p-photo');
-            photoEl.src = s.photo || DEFAULT_AVATAR_SVG;
-            photoEl.onerror = () => { photoEl.src = DEFAULT_AVATAR_SVG; };
-
-            document.getElementById('p-code-badge').textContent = s.code;
-            document.getElementById('p-branch-badge').textContent = s.branch;
-            document.getElementById('p-fullname').textContent = s.name;
-            document.getElementById('p-dob').textContent = `Ngày sinh: ${s.dob}`;
+            // Header & Hồ sơ
+            document.getElementById('p-header-name').textContent = st.fullName;
+            document.getElementById('p-header-sub').textContent = `${st.code} • ${st.belt.split('(')[0].trim()}`;
+            document.getElementById('p-photo').src = st.photo || DEFAULT_AVATAR_SVG;
+            document.getElementById('p-code-badge').textContent = st.code;
+            document.getElementById('p-branch-badge').textContent = st.branch;
+            document.getElementById('p-fullname').textContent = st.fullName;
+            document.getElementById('p-dob').textContent = `Ngày sinh: ${st.dob}`;
 
             const beltPill = document.getElementById('p-belt-pill');
-            beltPill.className = `mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${s.belt.colorClass} text-white text-xs font-extrabold shadow-sm`;
-            beltPill.innerHTML = `<span>${s.belt.title}</span>`;
+            beltPill.className = `mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${st.beltColor || 'bg-blue-600'} text-white text-xs font-extrabold shadow-sm`;
+            beltPill.innerHTML = `<span>${st.belt}</span>`;
 
-            document.getElementById('p-height').textContent = `${s.height} cm`;
-            document.getElementById('p-weight').textContent = `${s.weight} kg`;
-            const bmi = (s.weight / Math.pow(s.height / 100, 2)).toFixed(1);
-            document.getElementById('p-bmi').textContent = bmi;
+            // Chỉ số thể chất & BMI
+            const hMeters = st.height / 100;
+            const bmiVal = (st.weight / (hMeters * hMeters)).toFixed(1);
+            document.getElementById('p-height').textContent = `${st.height} cm`;
+            document.getElementById('p-weight').textContent = `${st.weight} kg`;
+            document.getElementById('p-bmi').textContent = bmiVal;
 
-            document.getElementById('p-belt-history').innerHTML = s.beltHistory.map((item, idx) => `
+            // Lịch sử thăng đai
+            document.getElementById('p-belt-history').innerHTML = (st.beltHistory || []).map((item, idx) => `
                 <div class="flex items-center justify-between p-2.5 rounded-2xl ${idx === 0 ? 'bg-amber-50 border border-amber-200/70' : 'bg-slate-50'}">
                     <div>
                         <p class="text-xs font-extrabold text-karate-navy">${item.belt}</p>
                         <p class="text-[10px] text-slate-500">Ngày cấp: ${item.date}</p>
                     </div>
-                    <span class="text-[11px] font-bold text-karate-red">${item.score}</span>
+                    <span class="text-[11px] font-extrabold ${idx === 0 ? 'text-karate-red' : 'text-slate-600'}">${item.score}</span>
                 </div>
             `).join('');
 
-            const medalsBox = document.getElementById('p-medals-list');
-            medalsBox.innerHTML = s.medals.length
-                ? s.medals.map(m => `
-                    <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="w-6 h-6 rounded-lg ${m.type === 'gold' ? 'bg-amber-400 text-karate-navy' : 'bg-slate-300 text-slate-700'} flex items-center justify-center text-xs font-black shrink-0">★</span>
+            // Huy chương
+            document.getElementById('p-medals-list').innerHTML = (st.medals && st.medals.length)
+                ? st.medals.map(m => `
+                    <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-amber-400 text-karate-navy font-black text-xs flex items-center justify-center shrink-0 mt-0.5">★</span>
                         <div>
                             <p class="text-xs font-extrabold text-karate-navy">${m.title}</p>
                             <p class="text-[10px] text-slate-500">${m.event}</p>
                         </div>
                     </div>
                 `).join('')
-                : `<p class="text-xs text-slate-400 italic">Chưa có thành tích thi đấu giải.</p>`;
+                : `<p class="text-xs text-slate-400 text-center py-2">Đang tích lũy thành tích thi đấu</p>`;
 
-            // Tab 2: Chuyên cần theo từng tháng
-            renderParentAttendanceCalendar();
+            // Render Chuyên cần theo tháng đang chọn
+            renderParentAttendanceCalendar(st);
 
-            // Tab 3: Học phí & Mã QR
+            // Học phí & QR
+            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
+            const fee = Number(cfg.tuitionFee || 500000);
+            document.getElementById('p-tuition-fee-label').textContent = `Học phí: ${formatMoney(fee)} / tháng`;
+            document.getElementById('p-qr-amount-highlight').textContent = `Số tiền: ${formatMoney(fee)}`;
+            document.getElementById('p-qr-bank-title').textContent = 'Quét mã QR chuyển khoản học phí';
+            document.getElementById('p-transfer-note').textContent = `${st.code} HP THANG 11`;
+            document.getElementById('p-vietqr-img').src = buildQrImageSrc(st, fee);
+
             const statusBadge = document.getElementById('p-tuition-status');
             const confirmBtn = document.getElementById('p-confirm-pay-btn');
-            document.getElementById('p-tuition-fee-label').textContent = `Học phí: ${formatVnd(cfg.monthlyFee)} / tháng`;
-            document.getElementById('p-qr-bank-title').textContent = 'Quét mã QR chuyển khoản học phí';
-            const qrAmountEl = document.getElementById('p-qr-amount-highlight');
-            if (qrAmountEl) qrAmountEl.textContent = `Học phí: ${formatVnd(cfg.monthlyFee)}`;
-            document.getElementById('p-transfer-note').textContent = `${s.code} HP THANG 11`;
-
-            const qrImg = document.getElementById('p-vietqr-img');
-            const fallbackVietQrUrl = `https://img.vietqr.io/image/MB-${encodeURIComponent(cfg.accountNumber || '0901234567')}-compact2.png?amount=${cfg.monthlyFee}&addInfo=${encodeURIComponent(s.code + ' HP THANG 11')}`;
-            qrImg.src = cfg.customQrImage ? cfg.customQrImage : fallbackVietQrUrl;
-            qrImg.onerror = () => { qrImg.src = fallbackVietQrUrl; };
-
-            if (s.tuitionPaid) {
+            if (st.tuitionPaidNov) {
                 statusBadge.className = 'px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold';
-                statusBadge.textContent = 'Đã đóng ✓';
-                confirmBtn.classList.add('hidden');
+                statusBadge.textContent = 'Đã hoàn thành ✓';
+                confirmBtn.className = 'w-full py-3 bg-slate-200 text-slate-500 text-xs font-extrabold rounded-2xl cursor-default';
+                confirmBtn.textContent = 'Đã Xác Nhận Thanh Toán Tháng 11';
+                confirmBtn.disabled = true;
             } else {
                 statusBadge.className = 'px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold';
                 statusBadge.textContent = 'Chờ đóng';
-                confirmBtn.classList.remove('hidden');
+                confirmBtn.className = 'w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-2xl shadow-md transition';
+                confirmBtn.textContent = 'Tôi Đã Chuyển Khoản Học Phí';
+                confirmBtn.disabled = false;
             }
 
-            document.getElementById('p-tuition-history').innerHTML = s.tuitionHistory.map(h => `
-                <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div>
-                        <p class="text-xs font-extrabold text-karate-navy">${h.month}</p>
-                        <p class="text-[10px] text-slate-500">${h.date} • ${h.method}</p>
-                    </div>
-                    <span class="text-xs font-black text-emerald-600">${h.amount}</span>
+            document.getElementById('p-tuition-history').innerHTML = (st.tuitionHistory || []).map(h => `
+                <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                    <span class="font-bold text-slate-700">${h.month}</span>
+                    <span class="text-[11px] text-slate-400">${h.date}</span>
+                    <span class="font-extrabold text-emerald-600">${h.status}</span>
                 </div>
             `).join('');
 
-            // Tab 3: Biểu đồ CSS tiến bộ
-            const ex = s.exam;
-            document.getElementById('p-exam-standard').textContent = s.ageGroup;
-            document.getElementById('p-coach-note').textContent = `"${ex.comment}"`;
+            // Kết quả thi & Biểu đồ
+            const ex = st.examScores;
+            document.getElementById('p-exam-standard').textContent = ex.standard || st.ageGroup;
             document.getElementById('p-legend-prev').textContent = ex.prevLabel;
             document.getElementById('p-legend-curr').textContent = ex.currLabel;
+            document.getElementById('p-coach-note').textContent = `"${ex.coachComment}"`;
 
-            const metrics = [
-                { label: 'Chống đẩy (lần)', prev: ex.prev.pushup, curr: ex.curr.pushup, max: 40 },
-                { label: 'Gập bụng (lần)', prev: ex.prev.situp, curr: ex.curr.situp, max: 45 },
-                { label: 'Bật xa tại chỗ (cm)', prev: ex.prev.jump, curr: ex.curr.jump, max: 220 },
-                { label: 'Điểm Quyền Kata (/10)', prev: ex.prev.kata, curr: ex.curr.kata, max: 10 },
-                { label: 'Đối kháng Kumite (/10)', prev: ex.prev.kumite, curr: ex.curr.kumite, max: 10 }
-            ];
-
-            document.getElementById('p-progress-bars').innerHTML = metrics.map(m => {
+            document.getElementById('p-progress-bars').innerHTML = (ex.metrics || []).map(m => {
                 const prevPct = Math.min(100, Math.round((m.prev / m.max) * 100));
                 const currPct = Math.min(100, Math.round((m.curr / m.max) * 100));
                 const diff = (m.curr - m.prev).toFixed(m.max === 10 ? 1 : 0);
-                const diffBadge = Number(diff) >= 0 ? `+${diff}` : `${diff}`;
                 return `
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-karate-navy">${m.label}</span>
-                            <span class="font-black text-karate-red">${m.curr} <span class="text-[10px] text-emerald-600 font-bold">(${diffBadge})</span></span>
+                        <div class="flex justify-between text-xs">
+                            <span class="font-bold text-karate-navy">${m.name}</span>
+                            <span class="font-extrabold text-emerald-600">+${diff}</span>
                         </div>
                         <div class="space-y-1">
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-slate-300 rounded-full" style="width:${prevPct}%"></div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex items-center">
+                                <div class="h-full bg-slate-300 rounded-full" style="width: ${prevPct}%"></div>
                             </div>
-                            <div class="w-full h-2.5 bg-red-50 rounded-full overflow-hidden">
-                                <div class="h-full bg-karate-red rounded-full transition-all duration-300" style="width:${currPct}%"></div>
+                            <div class="w-full h-2.5 bg-red-50 rounded-full overflow-hidden flex items-center">
+                                <div class="h-full bg-karate-red rounded-full" style="width: ${currPct}%"></div>
                             </div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+                            <span>Trước: ${m.prev}</span>
+                            <span class="text-karate-navy font-bold">Hiện tại: ${m.curr}</span>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function saveBodyStats(e) {
-            e.preventDefault();
-            loadState();
-            const s = db.students[activeStudentCode];
-            const h = parseFloat(document.getElementById('in-body-height').value);
-            const w = parseFloat(document.getElementById('in-body-weight').value);
-            s.height = h;
-            s.weight = w;
-            s.bodyHistory.unshift({ date: new Date().toLocaleDateString('vi-VN'), height: h, weight: w });
-            saveState(true);
-            closeModal('modal-body-stats');
-            renderParentPortal();
-            showToast('Đã cập nhật chỉ số thể chất!');
+        function changeParentAttendanceMonth(delta) {
+            parentAttMonth += delta;
+            if (parentAttMonth > 12) {
+                parentAttMonth = 1;
+                parentAttYear += 1;
+            } else if (parentAttMonth < 1) {
+                parentAttMonth = 12;
+                parentAttYear -= 1;
+            }
+            const st = db.students[currentStudentCode];
+            if (st) renderParentAttendanceCalendar(st);
+        }
+
+        function renderParentAttendanceCalendar(st) {
+            const monthKey = `${parentAttYear}-${String(parentAttMonth).padStart(2, '0')}`;
+            document.getElementById('p-att-month-title').textContent = `Chuyên Cần ${parentAttMonth}/${parentAttYear}`;
+
+            const attMap = (st.attendanceByMonth && st.attendanceByMonth[monthKey])
+                ? st.attendanceByMonth[monthKey]
+                : (monthKey === '2026-11' && st.attendanceNov ? st.attendanceNov : {});
+
+            let presentCount = 0, excusedCount = 0, absentCount = 0;
+            Object.values(attMap).forEach(v => {
+                if (v === 'present') presentCount++;
+                else if (v === 'excused') excusedCount++;
+                else if (v === 'absent') absentCount++;
+            });
+
+            const totalSessions = presentCount + excusedCount + absentCount;
+            const rate = totalSessions > 0 ? Math.round((presentCount / totalSessions) * 100) : 0;
+
+            document.getElementById('p-att-present').textContent = presentCount;
+            document.getElementById('p-att-excused').textContent = excusedCount;
+            document.getElementById('p-att-absent').textContent = absentCount;
+            document.getElementById('p-att-rate').textContent = `${rate}%`;
+
+            // Tính thứ của ngày mùng 1 (0=CN -> chuyển sang T2=0 .. CN=6)
+            const firstDayJs = new Date(parentAttYear, parentAttMonth - 1, 1).getDay();
+            const startOffset = (firstDayJs === 0) ? 6 : firstDayJs - 1;
+            const daysInMonth = new Date(parentAttYear, parentAttMonth, 0).getDate();
+
+            let calHtml = '';
+            for (let empty = 0; empty < startOffset; empty++) {
+                calHtml += `<div class="h-8"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const status = attMap[d];
+                let cls = 'bg-slate-50 text-slate-400';
+                if (status === 'present') cls = 'bg-emerald-500 text-white font-extrabold shadow-xs';
+                else if (status === 'excused') cls = 'bg-amber-400 text-karate-navy font-extrabold';
+                else if (status === 'absent') cls = 'bg-rose-500 text-white font-extrabold';
+                calHtml += `<div class="h-8 rounded-xl flex items-center justify-center text-xs ${cls}">${d}</div>`;
+            }
+            document.getElementById('p-calendar-grid').innerHTML = calHtml;
         }
 
         function copyTransferNote() {
@@ -1705,551 +1588,488 @@
         }
 
         function confirmParentPayment() {
-            loadState();
-            const s = db.students[activeStudentCode];
-            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
-            s.tuitionPaid = true;
-            s.tuitionHistory.unshift({
-                month: 'Tháng 11/2026',
-                amount: formatVnd(cfg.monthlyFee),
-                date: new Date().toLocaleDateString('vi-VN'),
-                method: 'Chuyển khoản QR'
-            });
-            saveState(true);
+            const st = db.students[currentStudentCode];
+            if (!st || st.tuitionPaidNov) return;
+            st.tuitionPaidNov = true;
+            const today = new Date().toLocaleDateString('vi-VN');
+            st.tuitionHistory.unshift({ month: 'Tháng 11/2026', date: today, status: 'Đã thanh toán' });
+            saveDatabase(true);
             renderParentPortal();
-            showToast('Đã gửi xác nhận chuyển khoản học phí!');
         }
 
         function handleChangePassword(e) {
             e.preventDefault();
-            loadState();
-            const s = db.students[activeStudentCode];
             const oldP = document.getElementById('acc-old-pass').value;
             const newP = document.getElementById('acc-new-pass').value;
-            if (oldP !== s.password) return showToast('Mật khẩu cũ không đúng!', true);
-            if (newP.length < 6) return showToast('Mật khẩu mới phải từ 6 ký tự!', true);
-            s.password = newP;
-            saveState(true);
+            const st = db.students[currentStudentCode];
+            if (st.password !== oldP) {
+                showToast('Mật khẩu hiện tại không đúng!', true);
+                return;
+            }
+            if (newP.length < 6) {
+                showToast('Mật khẩu mới phải từ 6 ký tự!', true);
+                return;
+            }
+            st.password = newP;
+            saveDatabase(true);
             e.target.reset();
-            showToast('Đổi mật khẩu thành công!');
         }
 
-        // --- CỔNG HUẤN LUYỆN VIÊN ---
-        function switchCoachTab(tab) {
-            activeCoachTab = tab;
-            loadState();
+        // =========================================================================
+        // PHÂN HỆ HUẤN LUYỆN VIÊN
+        // =========================================================================
+        function switchCoachTab(tabName) {
             ['students', 'attendance', 'tuition', 'exam'].forEach(t => {
-                document.getElementById(`c-tab-${t}`).classList.add('hidden');
+                const sec = document.getElementById(`c-tab-${t}`);
                 const btn = document.getElementById(`c-nav-${t}`);
-                btn.className = 'c-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
+                if (sec) sec.classList.add('hidden');
+                if (btn) {
+                    btn.className = 'c-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
+                }
             });
-            document.getElementById(`c-tab-${tab}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`c-nav-${tab}`);
-            activeBtn.className = 'c-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-karate-navy text-amber-400 shadow-sm transition';
-            renderCoachAll();
+            document.getElementById(`c-tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`c-nav-${tabName}`).className = 'c-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-karate-navy text-amber-400 shadow-sm transition';
         }
 
         function renderCoachAll() {
-            updateCloudUI();
-            renderCoachStudents();
-            renderCoachAttendance();
-            renderCoachTuition();
-            renderCoachExamSelect();
-        }
+            const students = Object.values(db.students);
+            document.getElementById('c-total-students').textContent = `Tổng số: ${students.length} võ sinh`;
 
-        function renderCoachStudents() {
-            const list = Object.values(db.students);
-            document.getElementById('c-total-students').textContent = `Tổng số: ${list.length} võ sinh`;
-            if (!list.length) {
-                document.getElementById('c-students-list').innerHTML = `
-                    <div class="bg-white p-6 rounded-3xl border border-dashed border-slate-300 text-center space-y-2">
-                        <p class="text-xs font-bold text-slate-500">Chưa có võ sinh nào trong danh sách.</p>
-                        <button onclick="openModal('modal-add-student')" class="px-4 py-2 bg-karate-red text-white text-xs font-extrabold rounded-xl">+ Thêm Võ Sinh Đầu Tiên</button>
-                    </div>
-                `;
-                return;
-            }
-            document.getElementById('c-students-list').innerHTML = list.map(s => `
-                <div class="bg-white p-3 rounded-3xl shadow-sm border border-slate-100 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <img src="${s.photo || DEFAULT_AVATAR_SVG}" onerror="this.src=DEFAULT_AVATAR_SVG" class="w-11 h-14 rounded-xl object-cover bg-slate-100 shrink-0">
+            // 1. Danh sách võ sinh (Có nút Xem hồ sơ, Sửa, Xóa)
+            document.getElementById('c-students-list').innerHTML = students.map(st => `
+                <div class="bg-white p-3.5 rounded-3xl shadow-sm border border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${st.photo || DEFAULT_AVATAR_SVG}" class="w-11 h-14 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-200">
                             <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-karate-navy text-amber-400">${s.code}</span>
-                                    <span class="text-[10px] font-bold text-slate-400">${s.dob}</span>
-                                </div>
-                                <p class="text-xs font-extrabold text-karate-navy truncate mt-0.5">${s.name}</p>
-                                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md ${s.belt.colorClass} text-white text-[10px] font-bold">${s.belt.title}</span>
+                                <span class="text-[10px] font-black text-karate-red">${st.code}</span>
+                                <h4 class="text-xs font-extrabold text-karate-navy truncate">${st.fullName}</h4>
+                                <p class="text-[11px] text-slate-500 truncate">${st.belt}</p>
                             </div>
                         </div>
-                        <button onclick="openParentPreview('${s.code}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-karate-navy text-[11px] font-extrabold shrink-0">
+                        <button onclick="inspectStudentAsCoach('${st.code}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-karate-navy text-[11px] font-extrabold rounded-xl shrink-0 transition">
                             Xem hồ sơ
                         </button>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
-                        <button onclick="openEditStudentModal('${s.code}')" class="py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/70 text-[11px] font-extrabold transition">
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="openEditStudentModal('${st.code}')"
+                            class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-[11px] font-extrabold transition">
                             ✎ Cập nhật / Thăng đai
                         </button>
-                        <button onclick="openDeleteStudentModal('${s.code}')" class="py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-[11px] font-extrabold transition">
+                        <button type="button" onclick="openDeleteStudentModal('${st.code}')"
+                            class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[11px] font-extrabold transition">
                             ✕ Xóa võ sinh
                         </button>
                     </div>
                 </div>
             `).join('');
-        }
 
-        function openParentPreview(code) {
-            isCoachViewingStudent = true;
-            activeStudentCode = code;
-            activeParentTab = 'profile';
-            enterParentPortal();
-        }
+            // 2. Điểm danh
+            initCoachAttendancePickers();
+            renderCoachAttendance();
 
-        function openEditStudentModal(code) {
-            loadState();
-            const s = db.students[code];
-            if (!s) return;
-            editedPhotoDataUrl = null;
-            document.getElementById('edit-st-code').value = s.code;
-            document.getElementById('edit-st-code-label').textContent = `Mã định danh: ${s.code}`;
-            document.getElementById('edit-st-preview').src = s.photo || DEFAULT_AVATAR_SVG;
-            document.getElementById('edit-st-name').value = s.name;
-            document.getElementById('edit-st-dob').value = s.dob;
-            document.getElementById('edit-st-height').value = s.height || 140;
-            document.getElementById('edit-st-weight').value = s.weight || 35;
-            document.getElementById('edit-st-branch').value = s.branch || 'Karate Nam Hà - Cơ sở 1';
-            document.getElementById('edit-st-pass').value = s.password || '123456';
+            // 3. Học phí & Form QR
+            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
+            const fee = Number(cfg.tuitionFee || 500000);
+            const feeInput = document.getElementById('cfg-tuition-fee');
+            if (feeInput) feeInput.value = Number(fee).toLocaleString('en-US');
 
-            const beltSel = document.getElementById('edit-st-belt');
-            const targetBeltVal = `${s.belt.title}|${s.belt.colorClass}`;
-            if ([...beltSel.options].some(o => o.value === targetBeltVal)) {
-                beltSel.value = targetBeltVal;
+            const sampleStudent = students[0] || { code: 'KNH001' };
+            document.getElementById('c-qr-preview-img').src = buildQrImageSrc(sampleStudent, fee);
+            const qrBadge = document.getElementById('c-qr-type-badge');
+            const resetQrBtn = document.getElementById('c-qr-reset-btn');
+            if (cfg.customQrBase64) {
+                qrBadge.className = 'px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold';
+                qrBadge.textContent = 'Ảnh QR tải lên';
+                resetQrBtn.classList.remove('hidden');
+            } else {
+                qrBadge.className = 'px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold';
+                qrBadge.textContent = 'QR Mặc định';
+                resetQrBtn.classList.add('hidden');
             }
-            const ageSel = document.getElementById('edit-st-age');
-            if ([...ageSel.options].some(o => o.value === s.ageGroup)) {
-                ageSel.value = s.ageGroup;
-            }
-            openModal('modal-edit-student');
+
+            let collected = 0, pending = 0;
+            document.getElementById('c-tuition-list').innerHTML = students.map(st => {
+                if (st.tuitionPaidNov) collected += fee; else pending += fee;
+                return `
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                        <div>
+                            <p class="text-xs font-extrabold text-karate-navy">${st.fullName} (${st.code})</p>
+                            <p class="text-[11px] ${st.tuitionPaidNov ? 'text-emerald-600' : 'text-amber-600'} font-bold">
+                                ${st.tuitionPaidNov ? 'Đã thanh toán tháng 11' : 'Chưa đóng tháng 11'}
+                            </p>
+                        </div>
+                        <button onclick="toggleStudentTuition('${st.code}')"
+                            class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition ${st.tuitionPaidNov ? 'bg-emerald-100 text-emerald-700' : 'bg-karate-navy text-white'}">
+                            ${st.tuitionPaidNov ? 'Đã thu ✓' : 'Xác nhận thu'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('c-fee-collected').textContent = formatMoney(collected);
+            document.getElementById('c-fee-pending').textContent = formatMoney(pending);
+
+            // 4. Dropdown chấm thi
+            const sel = document.getElementById('c-exam-student-select');
+            const prevSelected = sel.value;
+            sel.innerHTML = students.map(st => `<option value="${st.code}">${st.code} - ${st.fullName}</option>`).join('');
+            if (prevSelected && db.students[prevSelected]) sel.value = prevSelected;
+            loadCoachExamForm();
         }
 
-        function previewEditStudentPhoto(e) {
+        function handleQrImageUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
-            compressImageFile(file, 220, 0.65, dataUrl => {
-                editedPhotoDataUrl = dataUrl;
-                document.getElementById('edit-st-preview').src = dataUrl;
-            });
-        }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 420;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    db.paymentConfig.customQrBase64 = canvas.toDataURL('image/jpeg', 0.82);
 
-        function handleEditStudent(e) {
-            e.preventDefault();
-            loadState();
-            const code = document.getElementById('edit-st-code').value;
-            const s = db.students[code];
-            if (!s) return;
+                    const currentFee = parseCurrencyValue(document.getElementById('cfg-tuition-fee').value);
+                    if (currentFee > 0) {
+                        db.paymentConfig.tuitionFee = currentFee;
+                    }
 
-            const newName = document.getElementById('edit-st-name').value.trim();
-            const newDob = document.getElementById('edit-st-dob').value.trim();
-            const newHeight = parseFloat(document.getElementById('edit-st-height').value) || s.height || 140;
-            const newWeight = parseFloat(document.getElementById('edit-st-weight').value) || s.weight || 35;
-            const [newBeltTitle, newBeltColor] = document.getElementById('edit-st-belt').value.split('|');
-            const newAge = document.getElementById('edit-st-age').value;
-            const newBranch = document.getElementById('edit-st-branch').value.trim() || 'Karate Nam Hà - Cơ sở 1';
-            const newPass = document.getElementById('edit-st-pass').value.trim() || '123456';
-
-            if (s.height !== newHeight || s.weight !== newWeight) {
-                if (!s.bodyHistory) s.bodyHistory = [];
-                s.bodyHistory.unshift({
-                    date: new Date().toLocaleDateString('vi-VN'),
-                    height: newHeight,
-                    weight: newWeight
-                });
-            }
-
-            if (s.belt.title !== newBeltTitle) {
-                s.beltHistory.unshift({
-                    belt: newBeltTitle,
-                    date: new Date().toLocaleDateString('vi-VN'),
-                    score: 'HLV cập nhật'
-                });
-            }
-
-            s.name = newName;
-            s.dob = newDob;
-            s.height = newHeight;
-            s.weight = newWeight;
-            s.belt = { title: newBeltTitle, colorClass: newBeltColor };
-            s.ageGroup = newAge;
-            s.branch = newBranch;
-            s.password = newPass;
-            if (editedPhotoDataUrl) {
-                s.photo = editedPhotoDataUrl;
-            }
-
-            saveState(true);
-            editedPhotoDataUrl = null;
-            closeModal('modal-edit-student');
-            renderCoachAll();
-            showToast(`Đã cập nhật hồ sơ & chỉ số BMI em ${newName}!`);
-        }
-
-        function openDeleteStudentModal(code) {
-            loadState();
-            const s = db.students[code];
-            if (!s) return;
-            document.getElementById('del-st-code').value = code;
-            document.getElementById('del-st-desc').textContent = `Bạn có chắc chắn muốn xóa vĩnh viễn võ sinh "${s.name}" (${s.code}) khỏi hệ thống không?`;
-            openModal('modal-delete-student');
-        }
-
-        function confirmDeleteStudent() {
-            loadState();
-            const code = document.getElementById('del-st-code').value;
-            const s = db.students[code];
-            if (!s) return closeModal('modal-delete-student');
-            const deletedName = s.name;
-            delete db.students[code];
-            saveState(true);
-            closeModal('modal-delete-student');
-            renderCoachAll();
-            showToast(`Đã xóa võ sinh ${deletedName} (${code})!`);
-        }
-
-        function previewStudentPhoto(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 220, 0.65, dataUrl => {
-                uploadedPhotoDataUrl = dataUrl;
-                const img = document.getElementById('new-st-preview');
-                img.src = uploadedPhotoDataUrl;
-                img.classList.remove('hidden');
-                document.getElementById('new-st-placeholder').classList.add('hidden');
-            });
-        }
-
-        function handleAddStudent(e) {
-            e.preventDefault();
-            loadState();
-            const code = document.getElementById('new-st-code').value.trim().toUpperCase();
-            if (db.students[code]) return showToast('Mã võ sinh này đã tồn tại!', true);
-
-            const name = document.getElementById('new-st-name').value.trim();
-            const dob = document.getElementById('new-st-dob').value.trim();
-            const [beltTitle, beltColor] = document.getElementById('new-st-belt').value.split('|');
-            const ageGroup = document.getElementById('new-st-age').value;
-
-            db.students[code] = {
-                code,
-                password: '123456',
-                name,
-                dob,
-                ageGroup,
-                branch: 'Karate Nam Hà - Cơ sở 1',
-                photo: uploadedPhotoDataUrl || DEFAULT_AVATAR_SVG,
-                height: 140,
-                weight: 35,
-                bodyHistory: [{ date: new Date().toLocaleDateString('vi-VN'), height: 140, weight: 35 }],
-                belt: { title: beltTitle, colorClass: beltColor },
-                beltHistory: [{ belt: beltTitle, date: new Date().toLocaleDateString('vi-VN'), score: 'Nhận lớp' }],
-                medals: [],
-                attendance: {
-                    present: 1,
-                    excused: 0,
-                    absent: 0,
-                    days: { 27: 'present' },
-                    monthlyRecords: { '2026-11': { 27: 'present' } }
-                },
-                tuitionPaid: false,
-                tuitionHistory: [],
-                exam: {
-                    prevLabel: 'Đầu vào',
-                    currLabel: 'Kỳ T11/2026',
-                    prev: { pushup: 10, situp: 12, jump: 130, kata: 7.0, kumite: 7.0 },
-                    curr: { pushup: 14, situp: 16, jump: 140, kata: 7.5, kumite: 7.5 },
-                    comment: 'Võ sinh mới nhập môn, tinh thần tập luyện nghiêm túc.'
-                }
+                    saveDatabase(true);
+                    renderCoachAll();
+                };
+                img.src = ev.target.result;
             };
-
-            saveState(true);
-            uploadedPhotoDataUrl = '';
-            e.target.reset();
-            document.getElementById('new-st-preview').classList.add('hidden');
-            document.getElementById('new-st-placeholder').classList.remove('hidden');
-            closeModal('modal-add-student');
-            renderCoachAll();
-            showToast(`Đã thêm võ sinh ${name} (${code})!`);
+            reader.readAsDataURL(file);
         }
 
-        function getCoachSelectedAttendanceDate() {
-            const monthInput = document.getElementById('c-att-month-picker');
-            const daySelect = document.getElementById('c-att-day-picker');
-            const val = (monthInput && monthInput.value) || '2026-11';
-            const [yStr, mStr] = val.split('-');
-            const year = parseInt(yStr, 10) || 2026;
-            const month = parseInt(mStr, 10) || 11;
-            const daysInMonth = new Date(year, month, 0).getDate();
+        function resetCustomQrImage() {
+            db.paymentConfig.customQrBase64 = '';
+            saveDatabase(true);
+            renderCoachAll();
+        }
 
-            if (daySelect && daySelect.options.length !== daysInMonth) {
-                const prevDay = parseInt(daySelect.value, 10) || 27;
-                let opts = '';
-                for (let d = 1; d <= daysInMonth; d++) {
-                    opts += `<option value="${d}">Ngày ${String(d).padStart(2, '0')}/${String(month).padStart(2, '0')}</option>`;
-                }
-                daySelect.innerHTML = opts;
-                daySelect.value = String(Math.min(prevDay, daysInMonth));
+        function saveQrSettings(e) {
+            e.preventDefault();
+            const fee = parseCurrencyValue(document.getElementById('cfg-tuition-fee').value) || 500000;
+            db.paymentConfig.tuitionFee = fee;
+            saveDatabase(true);
+            renderCoachAll();
+        }
+
+        function inspectStudentAsCoach(code) {
+            currentStudentCode = code;
+            isCoachViewingStudent = true;
+            document.getElementById('screen-coach').classList.add('hidden');
+            document.getElementById('screen-parent').classList.remove('hidden');
+            switchParentTab('profile');
+            renderParentPortal();
+        }
+
+        function initCoachAttendancePickers() {
+            const monthPicker = document.getElementById('c-att-month-picker');
+            const dayPicker = document.getElementById('c-att-day-picker');
+            if (!monthPicker || !dayPicker) return;
+            if (!monthPicker.value) monthPicker.value = '2026-11';
+            const [yStr, mStr] = monthPicker.value.split('-');
+            const daysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
+            const currentDay = parseInt(dayPicker.value, 10) || 27;
+            let opts = '';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const selected = (d === Math.min(currentDay, daysInMonth)) ? 'selected' : '';
+                opts += `<option value="${d}" ${selected}>Ngày ${d}/${mStr}/${yStr}</option>`;
             }
-            const day = parseInt((daySelect && daySelect.value) || '27', 10);
-            return { year, month, day };
+            dayPicker.innerHTML = opts;
         }
 
         function onCoachAttendanceDateChange() {
-            const daySelect = document.getElementById('c-att-day-picker');
-            if (daySelect) daySelect.innerHTML = '';
+            initCoachAttendancePickers();
             renderCoachAttendance();
         }
 
         function renderCoachAttendance() {
-            const { year, month, day } = getCoachSelectedAttendanceDate();
-            const list = Object.values(db.students);
-            document.getElementById('c-attendance-list').innerHTML = list.map(s => {
-                const daysMap = ensureStudentMonthlyAttendance(s, year, month);
-                const todayStatus = daysMap[day] || '';
-                const presentCount = Object.values(daysMap).filter(v => v === 'present').length;
+            const monthKey = document.getElementById('c-att-month-picker').value || '2026-11';
+            const day = parseInt(document.getElementById('c-att-day-picker').value, 10) || 27;
+            document.getElementById('c-attendance-list').innerHTML = Object.values(db.students).map(st => {
+                const monthMap = (st.attendanceByMonth && st.attendanceByMonth[monthKey]) ? st.attendanceByMonth[monthKey] : {};
+                const cur = monthMap[day] || '';
                 return `
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                    <div class="p-3 rounded-2xl bg-slate-50 flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-karate-navy truncate">${s.name}</p>
-                            <p class="text-[10px] text-slate-500">${s.code} • Tháng ${month}: ${presentCount} buổi</p>
+                            <p class="text-xs font-extrabold text-karate-navy truncate">${st.fullName}</p>
+                            <p class="text-[10px] text-slate-400 font-bold">${st.code}</p>
                         </div>
                         <div class="flex gap-1 shrink-0">
-                            <button onclick="setStudentAttendance('${s.code}', 'present')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${todayStatus === 'present' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}">Có mặt</button>
-                            <button onclick="setStudentAttendance('${s.code}', 'excused')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${todayStatus === 'excused' ? 'bg-amber-400 text-karate-navy' : 'bg-white text-slate-500 border border-slate-200'}">Phép</button>
-                            <button onclick="setStudentAttendance('${s.code}', 'absent')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${todayStatus === 'absent' ? 'bg-rose-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}">Vắng</button>
+                            <button onclick="setAttendance('${st.code}', 'present')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${cur === 'present' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'}">Có mặt</button>
+                            <button onclick="setAttendance('${st.code}', 'excused')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${cur === 'excused' ? 'bg-amber-400 text-karate-navy' : 'bg-white text-slate-600 border border-slate-200'}">Có phép</button>
+                            <button onclick="setAttendance('${st.code}', 'absent')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${cur === 'absent' ? 'bg-rose-500 text-white' : 'bg-white text-slate-600 border border-slate-200'}">Vắng</button>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function setStudentAttendance(code, status) {
-            loadState();
-            const { year, month, day } = getCoachSelectedAttendanceDate();
-            const s = db.students[code];
-            const daysMap = ensureStudentMonthlyAttendance(s, year, month);
-            daysMap[day] = status;
-            if (year === 2026 && month === 11) {
-                s.attendance.days = { ...daysMap };
-            }
-            saveState(true);
+        function setAttendance(code, status) {
+            const monthKey = document.getElementById('c-att-month-picker').value || '2026-11';
+            const day = parseInt(document.getElementById('c-att-day-picker').value, 10) || 27;
+            if (!db.students[code].attendanceByMonth) db.students[code].attendanceByMonth = {};
+            if (!db.students[code].attendanceByMonth[monthKey]) db.students[code].attendanceByMonth[monthKey] = {};
+            db.students[code].attendanceByMonth[monthKey][day] = status;
+            saveDatabase(true);
             renderCoachAttendance();
-            showToast(`Đã điểm danh ${s.name} ngày ${day}/${month}`);
         }
 
         function markAllPresent() {
-            loadState();
-            const { year, month, day } = getCoachSelectedAttendanceDate();
-            Object.keys(db.students).forEach(code => {
-                const s = db.students[code];
-                const daysMap = ensureStudentMonthlyAttendance(s, year, month);
-                daysMap[day] = 'present';
-                if (year === 2026 && month === 11) {
-                    s.attendance.days = { ...daysMap };
-                }
+            const monthKey = document.getElementById('c-att-month-picker').value || '2026-11';
+            const day = parseInt(document.getElementById('c-att-day-picker').value, 10) || 27;
+            Object.values(db.students).forEach(st => {
+                if (!st.attendanceByMonth) st.attendanceByMonth = {};
+                if (!st.attendanceByMonth[monthKey]) st.attendanceByMonth[monthKey] = {};
+                st.attendanceByMonth[monthKey][day] = 'present';
             });
-            saveState(true);
+            saveDatabase(true);
             renderCoachAttendance();
-            showToast(`Đã điểm danh Có mặt toàn bộ lớp ngày ${day}/${month}!`);
-        }
-
-        // --- QUẢN LÝ HỌC PHÍ & ẢNH QR CHUYỂN KHOẢN ---
-        function handleQrImageUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 320, 0.75, dataUrl => {
-                loadState();
-                const currentFeeInput = document.getElementById('cfg-tuition-fee');
-                if (currentFeeInput && currentFeeInput.value.trim()) {
-                    db.paymentConfig.monthlyFee = parseFormattedNumber(currentFeeInput.value) || db.paymentConfig.monthlyFee;
-                }
-                pendingQrImageDataUrl = dataUrl;
-                db.paymentConfig.customQrImage = dataUrl;
-                saveState(true);
-                renderCoachTuition();
-                showToast('Đã cập nhật ảnh QR & thông tin học phí!');
-            });
-            e.target.value = '';
-        }
-
-        function resetCustomQrImage() {
-            loadState();
-            pendingQrImageDataUrl = '';
-            db.paymentConfig.customQrImage = '';
-            saveState(true);
-            renderCoachTuition();
-            showToast('Đã xóa ảnh QR tải lên!');
-        }
-
-        function saveQrSettings(e) {
-            e.preventDefault();
-            loadState();
-            const feeVal = parseFormattedNumber(document.getElementById('cfg-tuition-fee').value);
-            if (feeVal <= 0) return showToast('Vui lòng nhập số tiền học phí hợp lệ!', true);
-            db.paymentConfig.monthlyFee = feeVal;
-            if (pendingQrImageDataUrl !== null) {
-                db.paymentConfig.customQrImage = pendingQrImageDataUrl;
-            }
-            saveState(true);
-            renderCoachTuition();
-        }
-
-        function renderCoachTuition() {
-            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
-            document.getElementById('cfg-tuition-fee').value = formatNumberWithCommas(cfg.monthlyFee);
-
-            const activeQr = pendingQrImageDataUrl !== null ? pendingQrImageDataUrl : cfg.customQrImage;
-            const previewImg = document.getElementById('c-qr-preview-img');
-            const badge = document.getElementById('c-qr-type-badge');
-            const resetBtn = document.getElementById('c-qr-reset-btn');
-            const fallbackUrl = `https://img.vietqr.io/image/MB-${encodeURIComponent(cfg.accountNumber || '0901234567')}-compact2.png?amount=${cfg.monthlyFee}&addInfo=HP%20KARATE%20NAM%20HA`;
-
-            if (activeQr) {
-                previewImg.src = activeQr;
-                badge.textContent = 'Ảnh QR tải lên';
-                badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold';
-                resetBtn.classList.remove('hidden');
-            } else {
-                previewImg.src = fallbackUrl;
-                badge.textContent = 'QR mặc định';
-                badge.className = 'px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold';
-                resetBtn.classList.add('hidden');
-            }
-
-            const list = Object.values(db.students);
-            const fee = cfg.monthlyFee || 800000;
-            const paidCount = list.filter(s => s.tuitionPaid).length;
-            const unpaidCount = list.length - paidCount;
-
-            document.getElementById('c-fee-collected').textContent = formatVnd(paidCount * fee);
-            document.getElementById('c-fee-pending').textContent = formatVnd(unpaidCount * fee);
-
-            document.getElementById('c-tuition-list').innerHTML = list.map(s => `
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-karate-navy truncate">${s.name} (${s.code})</p>
-                        <p class="text-[10px] font-bold ${s.tuitionPaid ? 'text-emerald-600' : 'text-amber-600'}">
-                            ${s.tuitionPaid ? 'Đã thanh toán tháng 11' : 'Chưa đóng tháng 11'}
-                        </p>
-                    </div>
-                    <button onclick="toggleStudentTuition('${s.code}')" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${s.tuitionPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-karate-navy text-white'}">
-                        ${s.tuitionPaid ? 'Đã thu ✓' : 'Xác nhận thu'}
-                    </button>
-                </div>
-            `).join('');
         }
 
         function toggleStudentTuition(code) {
-            loadState();
-            const s = db.students[code];
-            const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
-            s.tuitionPaid = !s.tuitionPaid;
-            if (s.tuitionPaid) {
-                s.tuitionHistory.unshift({
-                    month: 'Tháng 11/2026',
-                    amount: formatVnd(cfg.monthlyFee),
-                    date: new Date().toLocaleDateString('vi-VN'),
-                    method: 'HLV xác nhận'
-                });
+            const st = db.students[code];
+            st.tuitionPaidNov = !st.tuitionPaidNov;
+            if (st.tuitionPaidNov) {
+                st.tuitionHistory.unshift({ month: 'Tháng 11/2026', date: new Date().toLocaleDateString('vi-VN'), status: 'HLV xác nhận' });
             }
-            saveState(true);
-            renderCoachTuition();
-            showToast(`Cập nhật học phí em ${s.name}`);
-        }
-
-        function renderCoachExamSelect() {
-            const sel = document.getElementById('c-exam-student-select');
-            sel.innerHTML = Object.values(db.students).map(s => `<option value="${s.code}">${s.code} - ${s.name}</option>`).join('');
-            loadCoachExamForm();
+            saveDatabase(true);
+            renderCoachAll();
         }
 
         function loadCoachExamForm() {
             const code = document.getElementById('c-exam-student-select').value;
-            const s = db.students[code];
-            if (!s) return;
-            document.getElementById('c-in-pushup').value = s.exam.curr.pushup;
-            document.getElementById('c-in-situp').value = s.exam.curr.situp;
-            document.getElementById('c-in-jump').value = s.exam.curr.jump;
-            document.getElementById('c-in-kata').value = s.exam.curr.kata;
-            document.getElementById('c-in-kumite').value = s.exam.curr.kumite;
-            document.getElementById('c-in-comment').value = s.exam.comment;
+            const st = db.students[code];
+            if (!st) return;
+            const m = st.examScores.metrics;
+            document.getElementById('c-in-pushup').value = m[0].curr;
+            document.getElementById('c-in-situp').value = m[1].curr;
+            document.getElementById('c-in-jump').value = m[2].curr;
+            document.getElementById('c-in-kata').value = m[3].curr;
+            document.getElementById('c-in-kumite').value = m[4].curr;
+            document.getElementById('c-in-comment').value = st.examScores.coachComment;
         }
 
         function submitCoachGrade() {
-            loadState();
             const code = document.getElementById('c-exam-student-select').value;
-            const s = db.students[code];
-            s.exam.curr.pushup = parseInt(document.getElementById('c-in-pushup').value, 10) || 0;
-            s.exam.curr.situp = parseInt(document.getElementById('c-in-situp').value, 10) || 0;
-            s.exam.curr.jump = parseInt(document.getElementById('c-in-jump').value, 10) || 0;
-            s.exam.curr.kata = parseFloat(document.getElementById('c-in-kata').value) || 0;
-            s.exam.curr.kumite = parseFloat(document.getElementById('c-in-kumite').value) || 0;
-            s.exam.comment = document.getElementById('c-in-comment').value.trim();
-            saveState(true);
-            showToast(`Đã lưu điểm thi của em ${s.name}!`);
+            const st = db.students[code];
+            if (!st) return;
+
+            st.examScores.metrics[0].curr = Number(document.getElementById('c-in-pushup').value) || 0;
+            st.examScores.metrics[1].curr = Number(document.getElementById('c-in-situp').value) || 0;
+            st.examScores.metrics[2].curr = Number(document.getElementById('c-in-jump').value) || 0;
+            st.examScores.metrics[3].curr = Number(document.getElementById('c-in-kata').value) || 0;
+            st.examScores.metrics[4].curr = Number(document.getElementById('c-in-kumite').value) || 0;
+            st.examScores.coachComment = document.getElementById('c-in-comment').value.trim();
+
+            saveDatabase(true);
+        }
+
+        function previewStudentPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                newStudentPhotoData = ev.target.result;
+                const img = document.getElementById('new-st-preview');
+                img.src = newStudentPhotoData;
+                img.classList.remove('hidden');
+                document.getElementById('new-st-placeholder').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const code = document.getElementById('new-st-code').value.trim().toUpperCase();
+            if (db.students[code]) {
+                showToast('Mã võ sinh đã tồn tại!', true);
+                return;
+            }
+            const [beltName, beltColor] = document.getElementById('new-st-belt').value.split('|');
+            const ageGroup = document.getElementById('new-st-age').value;
+
+            db.students[code] = {
+                code,
+                password: '123456',
+                fullName: document.getElementById('new-st-name').value.trim(),
+                dob: document.getElementById('new-st-dob').value.trim(),
+                ageGroup,
+                branch: 'Karate Nam Hà - Cơ sở 1',
+                belt: beltName,
+                beltColor,
+                photo: newStudentPhotoData,
+                height: 140,
+                weight: 35,
+                beltHistory: [{ belt: beltName, date: new Date().toLocaleDateString('vi-VN'), score: 'Khởi tạo hồ sơ' }],
+                medals: [],
+                attendanceByMonth: { '2026-11': { 27: 'present' } },
+                tuitionPaidNov: false,
+                tuitionHistory: [],
+                examScores: {
+                    prevLabel: 'Kỳ trước',
+                    currLabel: 'Kỳ hiện tại',
+                    metrics: [
+                        { name: 'Chống đẩy (lần/phút)', prev: 15, curr: 20, max: 40 },
+                        { name: 'Gập bụng (lần/phút)', prev: 18, curr: 24, max: 45 },
+                        { name: 'Bật xa tại chỗ (cm)', prev: 140, curr: 155, max: 220 },
+                        { name: 'Bài quyền (Kata)', prev: 7.0, curr: 8.0, max: 10 },
+                        { name: 'Đối kháng (Kumite)', prev: 7.0, curr: 8.0, max: 10 }
+                    ],
+                    coachComment: 'Võ sinh mới gia nhập võ đường Karate Nam Hà, tinh thần tập luyện tích cực.'
+                }
+            };
+
+            saveDatabase(true);
+            closeModal('modal-add-student');
+            e.target.reset();
+            newStudentPhotoData = DEFAULT_AVATAR_SVG;
+            renderCoachAll();
+        }
+
+        function openEditStudentModal(code) {
+            const st = db.students[code];
+            if (!st) return;
+            document.getElementById('edit-st-code').value = st.code;
+            document.getElementById('edit-st-code-label').textContent = `Mã võ sinh: ${st.code}`;
+            document.getElementById('edit-st-name').value = st.fullName;
+            document.getElementById('edit-st-dob').value = st.dob;
+            document.getElementById('edit-st-height').value = st.height || 140;
+            document.getElementById('edit-st-weight').value = st.weight || 35;
+            document.getElementById('edit-st-branch').value = st.branch || 'Karate Nam Hà - Cơ sở 1';
+            document.getElementById('edit-st-pass').value = st.password || '123456';
+            editStudentPhotoData = st.photo || DEFAULT_AVATAR_SVG;
+            document.getElementById('edit-st-preview').src = editStudentPhotoData;
+
+            const beltSel = document.getElementById('edit-st-belt');
+            const beltVal = `${st.belt}|${st.beltColor || 'bg-blue-600'}`;
+            for (let opt of beltSel.options) {
+                if (opt.value.startsWith(st.belt)) {
+                    beltSel.value = opt.value;
+                    break;
+                }
+            }
+            const ageSel = document.getElementById('edit-st-age');
+            if (st.ageGroup) ageSel.value = st.ageGroup;
+
+            openModal('modal-edit-student');
+        }
+
+        function previewEditStudentPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                editStudentPhotoData = ev.target.result;
+                document.getElementById('edit-st-preview').src = editStudentPhotoData;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleEditStudent(e) {
+            e.preventDefault();
+            const code = document.getElementById('edit-st-code').value;
+            const st = db.students[code];
+            if (!st) return;
+
+            const [newBeltName, newBeltColor] = document.getElementById('edit-st-belt').value.split('|');
+            if (st.belt !== newBeltName) {
+                if (!st.beltHistory) st.beltHistory = [];
+                st.beltHistory.unshift({
+                    belt: newBeltName,
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    score: 'HLV cập nhật thăng đai'
+                });
+            }
+
+            st.fullName = document.getElementById('edit-st-name').value.trim();
+            st.dob = document.getElementById('edit-st-dob').value.trim();
+            st.height = parseFloat(document.getElementById('edit-st-height').value) || st.height;
+            st.weight = parseFloat(document.getElementById('edit-st-weight').value) || st.weight;
+            st.belt = newBeltName;
+            st.beltColor = newBeltColor;
+            st.ageGroup = document.getElementById('edit-st-age').value;
+            st.branch = document.getElementById('edit-st-branch').value.trim() || 'Karate Nam Hà - Cơ sở 1';
+            st.password = document.getElementById('edit-st-pass').value.trim() || '123456';
+            if (editStudentPhotoData) st.photo = editStudentPhotoData;
+
+            saveDatabase(true);
+            closeModal('modal-edit-student');
+            renderCoachAll();
+            showToast(`Đã cập nhật hồ sơ võ sinh ${st.fullName}`);
+        }
+
+        function openDeleteStudentModal(code) {
+            const st = db.students[code];
+            if (!st) return;
+            document.getElementById('del-st-code').value = code;
+            document.getElementById('del-st-desc').textContent = `Bạn có chắc chắn muốn xóa võ sinh "${st.fullName}" (${st.code}) khỏi hệ thống không?`;
+            openModal('modal-delete-student');
+        }
+
+        function confirmDeleteStudent() {
+            const code = document.getElementById('del-st-code').value;
+            if (!code || !db.students[code]) return;
+            const name = db.students[code].fullName;
+            delete db.students[code];
+            saveDatabase(true);
+            closeModal('modal-delete-student');
+            renderCoachAll();
+            showToast(`Đã xóa võ sinh ${name}`);
         }
 
         // =========================================================================
-        // PWA MANIFEST ĐỘNG & SERVICE WORKER TỐI ƯU CHO GITHUB PAGES
+        // TIỆN ÍCH MODAL, TOAST & SERVICE WORKER
         // =========================================================================
-        function injectDynamicPwaManifest() {
-            try {
-                const iconSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%230F172A'/><rect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23F59E0B' stroke-width='16'/><text x='256' y='285' fill='%23FFFFFF' font-family='sans-serif' font-weight='900' font-size='155' text-anchor='middle'>KNH</text><text x='256' y='375' fill='%23F59E0B' font-family='sans-serif' font-weight='800' font-size='44' text-anchor='middle'>KARATE NAM HÀ</text></svg>";
-                const manifestObj = {
-                    name: "Karate Nam Hà - Quản Lý Võ Sinh",
-                    short_name: "Karate Nam Hà",
-                    start_url: "./",
-                    scope: "./",
-                    display: "standalone",
-                    background_color: "#0F172A",
-                    theme_color: "#0F172A",
-                    icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-                };
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = URL.createObjectURL(blob);
-                document.head.appendChild(link);
-            } catch (e) {}
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-msg');
+            text.textContent = msg;
+            box.className = `fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-xl flex items-center gap-2 border border-white/15 ${isError ? 'bg-rose-600' : 'bg-karate-navy'}`;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
         }
 
         function registerGitHubPagesServiceWorker() {
-            if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+            if (!('serviceWorker' in navigator)) return;
             try {
                 const swCode = `
-                    const CACHE_NAME = 'knh-gh-pages-v2';
-                    self.addEventListener('install', e => {
+                    const CACHE_NAME = 'karate-nam-ha-v11';
+                    self.addEventListener('install', event => {
                         self.skipWaiting();
-                        e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     });
-                    self.addEventListener('activate', e => {
-                        e.waitUntil(
+                    self.addEventListener('activate', event => {
+                        event.waitUntil(
                             caches.keys().then(keys => Promise.all(
                                 keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-                            )).then(() => self.clients.claim())
+                            ))
                         );
+                        self.clients.claim();
                     });
-                    self.addEventListener('fetch', e => {
-                        if (e.request.method !== 'GET') return;
-                        const url = e.request.url;
-                        if (url.includes('jsonblob.com') || url.includes('vietqr.io')) return;
-                        e.respondWith(
-                            fetch(e.request).then(networkRes => {
-                                if (networkRes && networkRes.status === 200) {
-                                    const clone = networkRes.clone();
-                                    caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
-                                }
-                                return networkRes;
-                            }).catch(() => caches.match(e.request).then(cached => cached || caches.match('./')))
+                    self.addEventListener('fetch', event => {
+                        if (event.request.method !== 'GET') return;
+                        event.respondWith(
+                            fetch(event.request).catch(() => caches.match(event.request))
                         );
                     });
                 `;
@@ -2259,13 +2079,10 @@
             } catch (e) {}
         }
 
-        window.onload = function () {
-            loadState();
-            injectDynamicPwaManifest();
+        window.addEventListener('DOMContentLoaded', () => {
             registerGitHubPagesServiceWorker();
-            updateCloudUI();
             fetchCloudData(true);
-        };
+        });
     </script>
 </body>
 </html>
