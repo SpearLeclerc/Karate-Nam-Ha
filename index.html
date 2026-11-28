@@ -6,7 +6,9 @@
     <meta name="theme-color" content="#0F172A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Karate Nam Hà - Quản Lý Võ Sinh & Học Phí</title>
+    <title>Karate Nam Hà - Quản Lý Võ Sinh</title>
+    <meta property="og:title" content="Karate Nam Hà - Quản Lý Võ Sinh">
+    <meta property="og:description" content="Hệ Thống Quản Lý Võ Sinh Võ Đường Karate Nam Hà">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -74,7 +76,7 @@
                     <span class="text-xl font-black tracking-tighter text-white">KNH</span>
                 </div>
                 <h1 class="text-xl font-black tracking-tight text-white">KARATE NAM HÀ</h1>
-                <p class="text-xs text-amber-400 font-semibold mt-0.5">Hệ Thống Quản Lý Võ Sinh & Học Phí</p>
+                <p class="text-xs text-amber-400 font-semibold mt-0.5">Hệ Thống Quản Lý Võ Sinh</p>
                 <div class="flex items-center justify-center gap-1.5 mt-2.5">
                     <div id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-semibold text-slate-200">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -206,34 +208,54 @@
                         <p id="p-header-sub" class="text-[11px] text-amber-400 font-semibold truncate">KNH001 • Đai Xanh</p>
                     </div>
                 </div>
-                <button onclick="logoutApp()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white transition shrink-0">
-                    Thoát
+                <button id="p-header-action-btn" onclick="handleParentHeaderBack()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition shrink-0">
+                    Đăng xuất
                 </button>
             </header>
 
-            <!-- THANH 4 Ô CHỨC NĂNG ĐỀU NHAU (CHIA 4 CỘT BẰNG NHAU) -->
-            <nav class="bg-white border-b border-slate-200 px-2.5 py-2 grid grid-cols-4 gap-2 shrink-0 z-30 shadow-sm">
+            <!-- THANH 5 Ô CHỨC NĂNG ĐỀU NHAU (TÁCH RIÊNG CHUYÊN CẦN & HỌC PHÍ) -->
+            <nav class="bg-white border-b border-slate-200 px-2 py-2 grid grid-cols-5 gap-1.5 shrink-0 z-30 shadow-sm">
                 <button onclick="switchParentTab('profile')" id="p-nav-profile"
-                    class="p-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-karate-navy text-white shadow-sm transition">
+                    class="p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-karate-navy text-white shadow-sm transition">
                     <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <span class="text-[11px] font-extrabold leading-none">Hồ sơ</span>
+                    <span class="text-[10px] font-extrabold leading-none">Hồ sơ</span>
                 </button>
                 <button onclick="switchParentTab('attendance')" id="p-nav-attendance"
-                    class="p-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                    class="p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
                     <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span class="text-[11px] font-extrabold leading-none">Chuyên cần</span>
+                    <span class="text-[10px] font-extrabold leading-none">Chuyên cần</span>
+                </button>
+                <button onclick="switchParentTab('tuition')" id="p-nav-tuition"
+                    class="p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                    <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                    <span class="text-[10px] font-extrabold leading-none">Học phí</span>
                 </button>
                 <button onclick="switchParentTab('exam')" id="p-nav-exam"
-                    class="p-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                    class="p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
                     <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span class="text-[11px] font-extrabold leading-none">Kết quả</span>
+                    <span class="text-[10px] font-extrabold leading-none">Kết quả</span>
                 </button>
                 <button onclick="switchParentTab('account')" id="p-nav-account"
-                    class="p-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+                    class="p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
                     <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="text-[11px] font-extrabold leading-none">Tài khoản</span>
+                    <span class="text-[10px] font-extrabold leading-none">Tài khoản</span>
                 </button>
             </nav>
+
+            <!-- THANH CẬP NHẬT DỮ LIỆU TỪ HLV LỚN, RÕ RÀNG CHO PHỤ HUYNH LỚN TUỔI -->
+            <div class="bg-emerald-50 border-b border-emerald-200 px-3.5 py-2.5 shrink-0 z-20">
+                <button type="button" onclick="manualPullFromCloud()" id="p-big-sync-btn"
+                    class="w-full py-2.5 px-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white shadow-sm flex items-center justify-between gap-2 transition">
+                    <div class="flex items-center gap-2.5 text-left">
+                        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base font-black shrink-0">↻</span>
+                        <div>
+                            <p class="text-xs font-black leading-tight tracking-wide">Cập Nhật Dữ Liệu Mới Nhất Từ HLV</p>
+                            <p id="p-last-sync-text" class="text-[10px] text-emerald-100 font-semibold mt-0.5">Bấm vào đây để tải học phí, điểm danh & điểm thi mới</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-white text-emerald-800 text-[11px] font-black shrink-0 shadow-sm">Tải mới</span>
+                </button>
+            </div>
 
             <!-- Vùng nội dung chính cuộn dọc -->
             <main class="flex-1 overflow-y-auto no-scrollbar p-4 pb-20 space-y-4">
@@ -259,13 +281,11 @@
                             </div>
                         </div>
 
-                        <!-- Chỉ số thể chất & BMI -->
+                        <!-- Chỉ số thể chất & BMI (Chỉ HLV được cập nhật) -->
                         <div class="mt-4 pt-3.5 border-t border-slate-100">
                             <div class="flex items-center justify-between mb-2.5">
                                 <span class="text-xs font-extrabold text-karate-navy">Chỉ Số Thể Chất & BMI</span>
-                                <button onclick="openModal('modal-body-stats')" class="text-xs font-bold text-karate-red hover:underline">
-                                    + Cập nhật
-                                </button>
+                                <span class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">HLV quản lý</span>
                             </div>
                             <div class="grid grid-cols-3 gap-2">
                                 <div class="bg-slate-50 p-2.5 rounded-2xl text-center border border-slate-100">
@@ -290,19 +310,29 @@
                         <div id="p-belt-history" class="space-y-2.5"></div>
                     </div>
 
-                    <!-- Bảng vàng thành tích & Huy chương -->
+                    <!-- Bảng thành tích & Huy chương -->
                     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-                        <h3 class="text-xs font-extrabold text-karate-navy uppercase tracking-wider mb-3">Thành Tích & Giải Đấu</h3>
+                        <h3 class="text-xs font-extrabold text-karate-navy uppercase tracking-wider mb-3">Thành Tích & Huy Chương</h3>
                         <div id="p-medals-list" class="space-y-2"></div>
                     </div>
                 </section>
 
-                <!-- TAB 2: CHUYÊN CẦN & HỌC PHÍ -->
+                <!-- TAB 2: CHUYÊN CẦN (ĐÃ TÁCH RIÊNG & HỖ TRỢ CHUYỂN THÁNG TRƯỚC/SAU) -->
                 <section id="p-tab-attendance" class="hidden space-y-4 animate-slide-up">
                     <!-- Thống kê chuyên cần -->
                     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-sm font-extrabold text-karate-navy">Chuyên Cần Tháng 11/2026</h3>
+                        <div class="flex items-center justify-between mb-3 gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="changeParentAttendanceMonth(-1)" title="Tháng trước"
+                                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-karate-navy font-black text-sm transition">
+                                    ‹
+                                </button>
+                                <h3 id="p-att-month-title" class="text-sm font-extrabold text-karate-navy min-w-[138px] text-center">Chuyên Cần 11/2026</h3>
+                                <button type="button" onclick="changeParentAttendanceMonth(1)" title="Tháng sau"
+                                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-karate-navy font-black text-sm transition">
+                                    ›
+                                </button>
+                            </div>
                             <span id="p-att-rate" class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">83%</span>
                         </div>
 
@@ -321,33 +351,33 @@
                             </div>
                         </div>
 
-                        <!-- Lưới lịch điểm danh -->
+                        <!-- Lưới lịch điểm danh chuẩn thứ trong tuần -->
                         <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1.5">
                             <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
                         </div>
                         <div id="p-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
                     </div>
+                </section>
 
+                <!-- TAB 3: HỌC PHÍ & MÃ QR (ĐÃ TÁCH RIÊNG) -->
+                <section id="p-tab-tuition" class="hidden space-y-4 animate-slide-up">
                     <!-- Thanh toán học phí & Mã QR -->
                     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
                         <div class="flex items-center justify-between mb-3">
                             <div>
                                 <h3 class="text-sm font-extrabold text-karate-navy">Học Phí Tháng 11/2026</h3>
-                                <p id="p-tuition-fee-label" class="text-xs text-slate-500">Mức phí chuẩn: 800.000đ / tháng</p>
+                                <p id="p-tuition-fee-label" class="text-xs text-slate-500">Học phí: 800,000đ / tháng</p>
                             </div>
                             <span id="p-tuition-status" class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold">Chờ đóng</span>
                         </div>
 
-                        <!-- Khung QR thanh toán đồng bộ từ GitHub -->
+                        <!-- Khung QR thanh toán đồng bộ -->
                         <div id="p-qr-box" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-center space-y-2.5">
                             <p id="p-qr-bank-title" class="text-xs font-bold text-karate-navy">Quét mã QR chuyển khoản học phí</p>
-                            <div class="w-44 h-44 mx-auto bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center overflow-hidden">
+                            <div class="w-48 h-48 mx-auto bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center overflow-hidden">
                                 <img id="p-vietqr-img" src="" alt="Mã QR Học Phí" class="w-full h-full object-contain">
                             </div>
-                            <div class="text-[11px] text-slate-600 space-y-0.5">
-                                <p>Chủ TK: <strong id="p-qr-owner" class="text-karate-navy">VO DUONG KARATE NAM HA</strong></p>
-                                <p>Số TK: <strong id="p-qr-acc-num" class="text-karate-navy">0901234567</strong></p>
-                            </div>
+                            <p id="p-qr-amount-highlight" class="text-sm font-black text-karate-red">Số tiền: 800,000đ</p>
                             <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
                                 <div class="text-left">
                                     <p class="text-[10px] text-slate-400 font-bold uppercase">Nội dung chuyển khoản</p>
@@ -370,7 +400,7 @@
                     </div>
                 </section>
 
-                <!-- TAB 3: KẾT QUẢ THI & BIỂU ĐỒ -->
+                <!-- TAB 4: KẾT QUẢ THI & BIỂU ĐỒ -->
                 <section id="p-tab-exam" class="hidden space-y-4 animate-slide-up">
                     <!-- Biểu đồ so sánh CSS siêu nhẹ -->
                     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
@@ -433,11 +463,11 @@
                             <span>Chính sách Quyền riêng tư & Bảo mật</span>
                             <span class="text-slate-400">›</span>
                         </button>
-                        <button onclick="manualPullFromCloud()" class="w-full p-3 bg-emerald-50 hover:bg-emerald-100 rounded-2xl flex items-center justify-between text-xs font-bold text-emerald-800 transition">
-                            <span>Cập nhật dữ liệu mới nhất từ HLV</span>
-                            <span class="text-emerald-600">↻</span>
+                        <button onclick="manualPullFromCloud()" class="w-full p-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl flex items-center justify-between text-xs font-extrabold shadow-sm transition">
+                            <span>↻ Cập nhật dữ liệu mới nhất từ HLV</span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[10px]">Tải ngay</span>
                         </button>
-                        <button onclick="logoutApp()" class="w-full p-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-extrabold shadow-md mt-2 transition">
+                        <button id="p-account-logout-btn" onclick="handleParentHeaderBack()" class="w-full p-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-extrabold shadow-md mt-2 transition">
                             Đăng Xuất Tài Khoản
                         </button>
                     </div>
@@ -507,15 +537,27 @@
 
                 <!-- TAB HLV 2: ĐIỂM DANH LỚP HỌC -->
                 <section id="c-tab-attendance" class="hidden space-y-3.5 animate-slide-up">
-                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-                        <div class="flex items-center justify-between mb-3">
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-sm font-black text-karate-navy">Điểm Danh Buổi Tập</h2>
-                                <p class="text-xs text-slate-500">Ca tối Thứ 2-4-6 • Cơ sở 1</p>
+                                <p class="text-xs text-slate-500">Chọn tháng & ngày điểm danh</p>
                             </div>
-                            <button onclick="markAllPresent()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-extrabold rounded-xl border border-emerald-200">
+                            <button onclick="markAllPresent()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-extrabold rounded-xl border border-emerald-200 shrink-0">
                                 Có mặt tất cả
                             </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tháng / Năm</label>
+                                <input type="month" id="c-att-month-picker" value="2026-11" onchange="onCoachAttendanceDateChange()"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ngày tập trong tháng</label>
+                                <select id="c-att-day-picker" onchange="renderCoachAttendance()"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy"></select>
+                            </div>
                         </div>
                         <div id="c-attendance-list" class="space-y-2.5"></div>
                     </div>
@@ -523,12 +565,12 @@
 
                 <!-- TAB HLV 3: QUẢN LÝ HỌC PHÍ & CÀI ĐẶT QR CHUYỂN KHOẢN -->
                 <section id="c-tab-tuition" class="hidden space-y-3.5 animate-slide-up">
-                    <!-- KHỐI CẬP NHẬT ẢNH QR CHUYỂN KHOẢN SIÊU NHẸ -->
+                    <!-- KHỐI CẬP NHẬT ẢNH QR CHUYỂN KHOẢN & HỌC PHÍ -->
                     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
                         <div class="flex items-center justify-between">
                             <div>
-                                <h3 class="text-sm font-extrabold text-karate-navy">Cài Đặt Mã QR Chuyển Khoản</h3>
-                                <p class="text-[10px] text-slate-400">Lưu là tự đồng bộ sang máy Phụ huynh</p>
+                                <h3 class="text-sm font-extrabold text-karate-navy">Học Phí & Mã QR Chuyển Khoản</h3>
+                                <p class="text-[10px] text-slate-400">Tải ảnh QR hoặc sửa học phí là tự động cập nhật ngay</p>
                             </div>
                             <span id="c-qr-type-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold">QR Mặc định</span>
                         </div>
@@ -539,7 +581,7 @@
                                 <img id="c-qr-preview-img" src="" alt="Preview QR" class="w-full h-full object-contain">
                             </div>
                             <div class="flex-1 space-y-2">
-                                <p class="text-[11px] text-slate-600 leading-snug">Tải ảnh mã QR ngân hàng / Momo từ thư viện ảnh của bạn:</p>
+                                <p class="text-[11px] text-slate-600 leading-snug">Chọn ảnh mã QR (đã có sẵn thông tin ngân hàng) để cập nhật tự động:</p>
                                 <div class="flex flex-wrap gap-1.5">
                                     <label class="px-3 py-1.5 bg-karate-navy hover:bg-slate-800 text-white text-[11px] font-extrabold rounded-xl cursor-pointer transition inline-block">
                                         Tải ảnh QR lên
@@ -552,34 +594,18 @@
                             </div>
                         </div>
 
-                        <!-- Form thông tin tài khoản & mức phí -->
+                        <!-- Chỉ 1 ô nhập Học phí có dấu phẩy ngăn cách hàng nghìn -->
                         <form onsubmit="saveQrSettings(event)" class="space-y-2.5">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ngân hàng / Ví</label>
-                                    <input type="text" id="cfg-bank-name" placeholder="VD: MB Bank" required
-                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Số tài khoản</label>
-                                    <input type="text" id="cfg-bank-acc" placeholder="VD: 0901234567" required
-                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Chủ tài khoản</label>
-                                    <input type="text" id="cfg-bank-owner" placeholder="VO DUONG KARATE..." required
-                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy uppercase">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Học phí chuẩn (VNĐ)</label>
-                                    <input type="number" id="cfg-tuition-fee" placeholder="800000" required
-                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Học phí (VNĐ)</label>
+                                <div class="relative">
+                                    <input type="text" inputmode="numeric" id="cfg-tuition-fee" placeholder="VD: 500,000" oninput="formatCurrencyInput(this)" required
+                                        class="w-full pl-3.5 pr-12 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black text-karate-navy focus:outline-none focus:border-amber-500 focus:bg-white">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-400">VNĐ</span>
                                 </div>
                             </div>
                             <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-karate-navy font-extrabold text-xs rounded-2xl shadow-sm active:scale-95 transition">
-                                Lưu QR & Đồng Bộ Tất Cả Máy
+                                Lưu Học Phí & Đồng Bộ Tất Cả Máy
                             </button>
                         </form>
                     </div>
@@ -588,11 +614,11 @@
                     <div class="grid grid-cols-2 gap-2.5">
                         <div class="bg-emerald-600 text-white p-3.5 rounded-3xl shadow-sm">
                             <p class="text-[11px] text-emerald-100 font-bold">Đã thu tháng này</p>
-                            <p id="c-fee-collected" class="text-base font-black mt-0.5">800.000đ</p>
+                            <p id="c-fee-collected" class="text-base font-black mt-0.5">800,000đ</p>
                         </div>
                         <div class="bg-amber-500 text-karate-navy p-3.5 rounded-3xl shadow-sm">
                             <p class="text-[11px] font-bold opacity-80">Chưa hoàn thành</p>
-                            <p id="c-fee-pending" class="text-base font-black mt-0.5">800.000đ</p>
+                            <p id="c-fee-pending" class="text-base font-black mt-0.5">800,000đ</p>
                         </div>
                     </div>
 
@@ -750,6 +776,103 @@
             </div>
         </div>
 
+        <!-- MODAL 2B: CHỈNH SỬA & CẬP NHẬT HỒ SƠ VÕ SINH (HLV) -->
+        <div id="modal-edit-student" class="hidden absolute inset-0 bg-karate-navy/70 z-40 flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full max-h-[88dvh] overflow-y-auto no-scrollbar rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-black text-karate-navy">Cập Nhật Hồ Sơ Võ Sinh</h3>
+                        <p id="edit-st-code-label" class="text-[11px] font-bold text-karate-red">Mã: KNH001</p>
+                    </div>
+                    <button onclick="closeModal('modal-edit-student')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+                </div>
+                <form onsubmit="handleEditStudent(event)" class="space-y-2.5">
+                    <input type="hidden" id="edit-st-code">
+                    <div class="flex items-center gap-3">
+                        <label class="w-16 h-20 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 relative">
+                            <img id="edit-st-preview" class="w-full h-full object-cover">
+                            <span class="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] font-bold text-center py-0.5">Đổi ảnh</span>
+                            <input type="file" accept="image/*" onchange="previewEditStudentPhoto(event)" class="hidden">
+                        </label>
+                        <div class="flex-1 space-y-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Họ và tên võ sinh</label>
+                                <input type="text" id="edit-st-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-navy">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Ngày sinh</label>
+                                <input type="text" id="edit-st-dob" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Chiều cao (cm)</label>
+                            <input type="number" step="0.1" id="edit-st-height" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-karate-navy">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Cân nặng (kg)</label>
+                            <input type="number" step="0.1" id="edit-st-weight" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-karate-navy">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Cấp đai hiện tại</label>
+                            <select id="edit-st-belt" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                                <option value="Đai Trắng (10th Kyu)|bg-slate-500">Đai Trắng (10th Kyu)</option>
+                                <option value="Đai Vàng (8th Kyu)|bg-amber-500">Đai Vàng (8th Kyu)</option>
+                                <option value="Đai Cam (7th Kyu)|bg-orange-500">Đai Cam (7th Kyu)</option>
+                                <option value="Đai Xanh (6th Kyu)|bg-blue-600">Đai Xanh (6th Kyu)</option>
+                                <option value="Đai Nâu (3rd Kyu)|bg-amber-800">Đai Nâu (3rd Kyu)</option>
+                                <option value="Đai Đen (1st Dan)|bg-slate-900">Đai Đen (1st Dan)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Nhóm tuổi</label>
+                            <select id="edit-st-age" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                                <option value="Thiếu nhi 6 - 9 tuổi">Chuẩn 6 - 9 tuổi</option>
+                                <option value="Thiếu niên 10 - 14 tuổi">Chuẩn 10 - 14 tuổi</option>
+                                <option value="Thanh niên 15+ tuổi">Chuẩn 15+ tuổi</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Cơ sở tập luyện</label>
+                            <input type="text" id="edit-st-branch" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Mật khẩu Phụ huynh</label>
+                            <input type="text" id="edit-st-pass" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-karate-red">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-karate-navy hover:bg-slate-800 text-amber-400 text-xs font-extrabold rounded-2xl shadow-md transition">
+                        Lưu Thay Đổi & Đồng Bộ
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL 2C: XÁC NHẬN XÓA VÕ SINH (HLV) -->
+        <div id="modal-delete-student" class="hidden absolute inset-0 bg-karate-navy/75 z-40 flex items-center justify-center p-4">
+            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3.5 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-black text-xl">!</div>
+                <div>
+                    <h3 class="text-sm font-black text-karate-navy">Xóa Hồ Sơ Võ Sinh?</h3>
+                    <p id="del-st-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Bạn có chắc chắn muốn xóa võ sinh này khỏi danh sách lớp không?</p>
+                </div>
+                <input type="hidden" id="del-st-code">
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-delete-student')" class="py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                        Hủy bỏ
+                    </button>
+                    <button type="button" onclick="confirmDeleteStudent()" class="py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md transition">
+                        Xóa Vĩnh Viễn
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- MODAL 3: CHÍNH SÁCH QUYỀN RIÊNG TƯ -->
         <div id="modal-privacy" class="hidden absolute inset-0 bg-karate-navy/75 z-40 flex items-center justify-center p-4">
             <div class="bg-white w-full max-h-[82dvh] overflow-y-auto no-scrollbar rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3">
@@ -828,12 +951,16 @@
                         present: 10,
                         excused: 1,
                         absent: 1,
-                        days: { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'excused', 13: 'present', 16: 'present', 18: 'present', 20: 'absent', 23: 'present', 25: 'present', 27: 'present' }
+                        days: { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'excused', 13: 'present', 16: 'present', 18: 'present', 20: 'absent', 23: 'present', 25: 'present', 27: 'present' },
+                        monthlyRecords: {
+                            '2026-10': { 2: 'present', 5: 'present', 7: 'present', 9: 'present', 12: 'present', 14: 'present', 16: 'excused', 19: 'present', 21: 'present', 23: 'present', 26: 'present', 28: 'present', 30: 'present' },
+                            '2026-11': { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'excused', 13: 'present', 16: 'present', 18: 'present', 20: 'absent', 23: 'present', 25: 'present', 27: 'present' }
+                        }
                     },
                     tuitionPaid: false,
                     tuitionHistory: [
-                        { month: 'Tháng 10/2026', amount: '800.000đ', date: '03/10/2026', method: 'VietQR' },
-                        { month: 'Tháng 09/2026', amount: '800.000đ', date: '02/09/2026', method: 'Tiền mặt' }
+                        { month: 'Tháng 10/2026', amount: '800,000đ', date: '03/10/2026', method: 'VietQR' },
+                        { month: 'Tháng 09/2026', amount: '800,000đ', date: '02/09/2026', method: 'Tiền mặt' }
                     ],
                     exam: {
                         prevLabel: 'Kỳ T8/2026',
@@ -869,12 +996,16 @@
                         present: 12,
                         excused: 0,
                         absent: 0,
-                        days: { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'present', 13: 'present', 16: 'present', 18: 'present', 20: 'present', 23: 'present', 25: 'present', 27: 'present' }
+                        days: { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'present', 13: 'present', 16: 'present', 18: 'present', 20: 'present', 23: 'present', 25: 'present', 27: 'present' },
+                        monthlyRecords: {
+                            '2026-10': { 2: 'present', 5: 'present', 7: 'present', 9: 'present', 12: 'present', 14: 'present', 16: 'present', 19: 'present', 21: 'present', 23: 'present', 26: 'present', 28: 'present', 30: 'present' },
+                            '2026-11': { 2: 'present', 4: 'present', 6: 'present', 9: 'present', 11: 'present', 13: 'present', 16: 'present', 18: 'present', 20: 'present', 23: 'present', 25: 'present', 27: 'present' }
+                        }
                     },
                     tuitionPaid: true,
                     tuitionHistory: [
-                        { month: 'Tháng 11/2026', amount: '800.000đ', date: '02/11/2026', method: 'VietQR' },
-                        { month: 'Tháng 10/2026', amount: '800.000đ', date: '01/10/2026', method: 'VietQR' }
+                        { month: 'Tháng 11/2026', amount: '800,000đ', date: '02/11/2026', method: 'VietQR' },
+                        { month: 'Tháng 10/2026', amount: '800,000đ', date: '01/10/2026', method: 'VietQR' }
                     ],
                     exam: {
                         prevLabel: 'Kỳ T8/2026',
@@ -893,7 +1024,11 @@
         let activeStudentCode = 'KNH001';
         let activeParentTab = 'profile';
         let activeCoachTab = 'students';
+        let isCoachViewingStudent = false;
+        let parentAttYear = 2026;
+        let parentAttMonth = 11;
         let uploadedPhotoDataUrl = '';
+        let editedPhotoDataUrl = null;
         let pendingQrImageDataUrl = null;
         let isSyncingCloud = false;
 
@@ -958,13 +1093,18 @@
                     } catch (e) {}
 
                     updateSyncStatusBadge('ok', 'Đã đồng bộ dữ liệu mới nhất ✓');
+                    const lastSyncEl = document.getElementById('p-last-sync-text');
+                    if (lastSyncEl) {
+                        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                        lastSyncEl.textContent = `Đã đồng bộ lúc ${nowTime} • Bấm để kiểm tra cập nhật mới`;
+                    }
                     if (!document.getElementById('screen-parent').classList.contains('hidden')) {
                         renderParentPortal();
                     }
                     if (!document.getElementById('screen-coach').classList.contains('hidden')) {
                         renderCoachAll();
                     }
-                    if (!silent) showToast('Đã cập nhật dữ liệu mới nhất!');
+                    if (!silent) showToast('Đã cập nhật dữ liệu mới nhất từ HLV!');
                     return true;
                 } else {
                     updateSyncStatusBadge('ok', 'Sẵn sàng • Dữ liệu nội bộ');
@@ -1196,13 +1336,54 @@
             if (!student) return showToast('Không tìm thấy mã võ sinh!', true);
             if (student.password !== pass) return showToast('Mật khẩu không chính xác!', true);
 
+            isCoachViewingStudent = false;
             activeStudentCode = code;
             enterParentPortal();
             showToast(`Chào mừng phụ huynh em ${student.name}!`);
         }
 
+        function updateParentTopActionButtons() {
+            const headerBtn = document.getElementById('p-header-action-btn');
+            const accountBtn = document.getElementById('p-account-logout-btn');
+            if (isCoachViewingStudent) {
+                if (headerBtn) {
+                    headerBtn.textContent = '‹ Quay lại HLV';
+                    headerBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[11px] font-black text-karate-navy shadow-sm transition shrink-0';
+                }
+                if (accountBtn) {
+                    accountBtn.textContent = '‹ Quay Lại Cổng Huấn Luyện Viên';
+                    accountBtn.className = 'w-full p-3.5 bg-karate-navy hover:bg-slate-800 text-amber-400 rounded-2xl text-xs font-extrabold shadow-md mt-2 transition';
+                }
+            } else {
+                if (headerBtn) {
+                    headerBtn.textContent = 'Đăng xuất';
+                    headerBtn.className = 'px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition shrink-0';
+                }
+                if (accountBtn) {
+                    accountBtn.textContent = 'Đăng Xuất Tài Khoản';
+                    accountBtn.className = 'w-full p-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-extrabold shadow-md mt-2 transition';
+                }
+            }
+        }
+
+        function handleParentHeaderBack() {
+            if (isCoachViewingStudent) {
+                isCoachViewingStudent = false;
+                loadState();
+                document.getElementById('screen-parent').classList.add('hidden');
+                document.getElementById('screen-login').classList.add('hidden');
+                document.getElementById('screen-coach').classList.remove('hidden');
+                renderCoachAll();
+                switchCoachTab(activeCoachTab);
+                showToast('Đã quay lại Cổng Huấn Luyện Viên');
+            } else {
+                logoutApp();
+            }
+        }
+
         function enterParentPortal() {
             loadState();
+            updateParentTopActionButtons();
             document.getElementById('screen-login').classList.add('hidden');
             document.getElementById('screen-coach').classList.add('hidden');
             document.getElementById('screen-parent').classList.remove('hidden');
@@ -1251,6 +1432,7 @@
         }
 
         function logoutApp() {
+            isCoachViewingStudent = false;
             loadState();
             document.getElementById('screen-parent').classList.add('hidden');
             document.getElementById('screen-coach').classList.add('hidden');
@@ -1259,23 +1441,116 @@
             fetchCloudData(true);
         }
 
-        // --- CỔNG PHỤ HUYNH ---
         function switchParentTab(tab) {
             activeParentTab = tab;
-            loadState();
-            ['profile', 'attendance', 'exam', 'account'].forEach(t => {
-                document.getElementById(`p-tab-${t}`).classList.add('hidden');
+            ['profile', 'attendance', 'tuition', 'exam', 'account'].forEach(t => {
+                const sec = document.getElementById(`p-tab-${t}`);
                 const btn = document.getElementById(`p-nav-${t}`);
-                btn.className = 'p-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
+                if (sec) sec.classList.add('hidden');
+                if (btn) btn.className = 'p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
             });
-            document.getElementById(`p-tab-${tab}`).classList.remove('hidden');
+            const activeSec = document.getElementById(`p-tab-${tab}`);
             const activeBtn = document.getElementById(`p-nav-${tab}`);
-            activeBtn.className = 'p-nav-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-karate-navy text-white shadow-sm transition';
-            renderParentPortal();
+            if (activeSec) activeSec.classList.remove('hidden');
+            if (activeBtn) activeBtn.className = 'p-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-karate-navy text-white shadow-sm transition';
+        }
+
+        function formatNumberWithCommas(num) {
+            const clean = String(num ?? '').replace(/\D/g, '');
+            if (!clean) return '0';
+            return Number(clean).toLocaleString('en-US');
+        }
+
+        function parseFormattedNumber(str) {
+            const clean = String(str ?? '').replace(/\D/g, '');
+            return parseInt(clean, 10) || 0;
+        }
+
+        function formatCurrencyInput(inputEl) {
+            const rawDigits = inputEl.value.replace(/\D/g, '');
+            inputEl.value = rawDigits ? Number(rawDigits).toLocaleString('en-US') : '';
         }
 
         function formatVnd(amount) {
-            return Number(amount || 800000).toLocaleString('vi-VN') + 'đ';
+            const val = typeof amount === 'string' ? parseFormattedNumber(amount) : (Number(amount) || 0);
+            return val.toLocaleString('en-US') + 'đ';
+        }
+
+        function getMonthKey(year, month) {
+            return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        function ensureStudentMonthlyAttendance(student, year, month) {
+            if (!student.attendance) {
+                student.attendance = { present: 0, excused: 0, absent: 0, days: {}, monthlyRecords: {} };
+            }
+            if (!student.attendance.monthlyRecords) {
+                student.attendance.monthlyRecords = {};
+            }
+            const key = getMonthKey(year, month);
+            if (!student.attendance.monthlyRecords[key]) {
+                if (key === '2026-11' && student.attendance.days && Object.keys(student.attendance.days).length) {
+                    student.attendance.monthlyRecords[key] = { ...student.attendance.days };
+                } else {
+                    student.attendance.monthlyRecords[key] = {};
+                }
+            }
+            return student.attendance.monthlyRecords[key];
+        }
+
+        function changeParentAttendanceMonth(delta) {
+            parentAttMonth += delta;
+            if (parentAttMonth < 1) {
+                parentAttMonth = 12;
+                parentAttYear -= 1;
+            } else if (parentAttMonth > 12) {
+                parentAttMonth = 1;
+                parentAttYear += 1;
+            }
+            renderParentAttendanceCalendar();
+        }
+
+        function renderParentAttendanceCalendar() {
+            const s = db.students[activeStudentCode] || db.students['KNH001'];
+            if (!s) return;
+            const daysMap = ensureStudentMonthlyAttendance(s, parentAttYear, parentAttMonth);
+
+            document.getElementById('p-att-month-title').textContent = `Tháng ${String(parentAttMonth).padStart(2, '0')}/${parentAttYear}`;
+
+            let presentCount = 0;
+            let excusedCount = 0;
+            let absentCount = 0;
+            Object.values(daysMap).forEach(st => {
+                if (st === 'present') presentCount++;
+                else if (st === 'excused') excusedCount++;
+                else if (st === 'absent') absentCount++;
+            });
+
+            const totalSessions = presentCount + excusedCount + absentCount;
+            const rate = totalSessions ? Math.round((presentCount / totalSessions) * 100) : 0;
+            document.getElementById('p-att-rate').textContent = totalSessions ? `${rate}%` : 'Chưa có';
+            document.getElementById('p-att-present').textContent = presentCount;
+            document.getElementById('p-att-excused').textContent = excusedCount;
+            document.getElementById('p-att-absent').textContent = absentCount;
+
+            // Tính thứ của ngày mùng 1 (0 = T2 ... 6 = CN) và tổng số ngày trong tháng
+            const firstDayJs = new Date(parentAttYear, parentAttMonth - 1, 1).getDay();
+            const startOffset = (firstDayJs + 6) % 7;
+            const daysInMonth = new Date(parentAttYear, parentAttMonth, 0).getDate();
+
+            let calHtml = '';
+            for (let empty = 0; empty < startOffset; empty++) {
+                calHtml += `<div class="aspect-square"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const st = daysMap[d];
+                let cls = 'bg-slate-100 text-slate-500';
+                if (st === 'present') cls = 'bg-emerald-500 text-white font-black shadow-sm';
+                else if (st === 'excused') cls = 'bg-amber-400 text-karate-navy font-black';
+                else if (st === 'absent') cls = 'bg-rose-500 text-white font-black';
+                calHtml += `<div class="aspect-square rounded-xl flex items-center justify-center text-[11px] ${cls}">${d}</div>`;
+            }
+            document.getElementById('p-calendar-grid').innerHTML = calHtml;
         }
 
         function renderParentPortal() {
@@ -1284,9 +1559,8 @@
             const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
 
             document.getElementById('p-header-name').textContent = s.name;
-            document.getElementById('p-header-sub').textContent = `${s.code} • ${s.belt.title.split(' (')[0]}`;
+            document.getElementById('p-header-sub').textContent = `${s.code} • ${s.belt.title.split('(')[0].trim()}`;
 
-            // Tab 1: Hồ sơ
             const photoEl = document.getElementById('p-photo');
             photoEl.src = s.photo || DEFAULT_AVATAR_SVG;
             photoEl.onerror = () => { photoEl.src = DEFAULT_AVATAR_SVG; };
@@ -1302,60 +1576,46 @@
 
             document.getElementById('p-height').textContent = `${s.height} cm`;
             document.getElementById('p-weight').textContent = `${s.weight} kg`;
-            const bmiVal = (s.weight / Math.pow(s.height / 100, 2)).toFixed(1);
-            document.getElementById('p-bmi').textContent = bmiVal;
+            const bmi = (s.weight / Math.pow(s.height / 100, 2)).toFixed(1);
+            document.getElementById('p-bmi').textContent = bmi;
 
             document.getElementById('p-belt-history').innerHTML = s.beltHistory.map((item, idx) => `
-                <div class="flex items-center justify-between p-2.5 rounded-2xl ${idx === 0 ? 'bg-amber-50/80 border border-amber-200/70' : 'bg-slate-50'}">
+                <div class="flex items-center justify-between p-2.5 rounded-2xl ${idx === 0 ? 'bg-amber-50 border border-amber-200/70' : 'bg-slate-50'}">
                     <div>
                         <p class="text-xs font-extrabold text-karate-navy">${item.belt}</p>
-                        <p class="text-[10px] text-slate-500">Ngày thi: ${item.date}</p>
+                        <p class="text-[10px] text-slate-500">Ngày cấp: ${item.date}</p>
                     </div>
-                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-lg">${item.score}</span>
+                    <span class="text-[11px] font-bold text-karate-red">${item.score}</span>
                 </div>
             `).join('');
 
-            document.getElementById('p-medals-list').innerHTML = s.medals.length ? s.medals.map(m => `
-                <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div class="w-8 h-8 rounded-xl ${m.type === 'gold' ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-600'} flex items-center justify-center font-black text-xs shrink-0">
-                        ${m.type === 'gold' ? 'HCV' : 'HCB'}
+            const medalsBox = document.getElementById('p-medals-list');
+            medalsBox.innerHTML = s.medals.length
+                ? s.medals.map(m => `
+                    <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="w-6 h-6 rounded-lg ${m.type === 'gold' ? 'bg-amber-400 text-karate-navy' : 'bg-slate-300 text-slate-700'} flex items-center justify-center text-xs font-black shrink-0">★</span>
+                        <div>
+                            <p class="text-xs font-extrabold text-karate-navy">${m.title}</p>
+                            <p class="text-[10px] text-slate-500">${m.event}</p>
+                        </div>
                     </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-extrabold text-karate-navy truncate">${m.title}</p>
-                        <p class="text-[10px] text-slate-500 truncate">${m.event}</p>
-                    </div>
-                </div>
-            `).join('') : '<p class="text-xs text-slate-400 italic">Chưa ghi nhận giải đấu.</p>';
+                `).join('')
+                : `<p class="text-xs text-slate-400 italic">Chưa có thành tích thi đấu giải.</p>`;
 
-            // Tab 2: Chuyên cần & Học phí
-            const totalSessions = s.attendance.present + s.attendance.excused + s.attendance.absent;
-            const rate = totalSessions ? Math.round((s.attendance.present / totalSessions) * 100) : 100;
-            document.getElementById('p-att-rate').textContent = `${rate}%`;
-            document.getElementById('p-att-present').textContent = s.attendance.present;
-            document.getElementById('p-att-excused').textContent = s.attendance.excused;
-            document.getElementById('p-att-absent').textContent = s.attendance.absent;
+            // Tab 2: Chuyên cần theo từng tháng
+            renderParentAttendanceCalendar();
 
-            let calHtml = '';
-            for (let d = 1; d <= 30; d++) {
-                const st = s.attendance.days[d];
-                let cls = 'bg-slate-100 text-slate-500';
-                if (st === 'present') cls = 'bg-emerald-500 text-white font-black shadow-sm';
-                else if (st === 'excused') cls = 'bg-amber-400 text-karate-navy font-black';
-                else if (st === 'absent') cls = 'bg-rose-500 text-white font-black';
-                calHtml += `<div class="aspect-square rounded-xl flex items-center justify-center text-[11px] ${cls}">${d}</div>`;
-            }
-            document.getElementById('p-calendar-grid').innerHTML = calHtml;
-
+            // Tab 3: Học phí & Mã QR
             const statusBadge = document.getElementById('p-tuition-status');
             const confirmBtn = document.getElementById('p-confirm-pay-btn');
-            document.getElementById('p-tuition-fee-label').textContent = `Mức phí chuẩn: ${formatVnd(cfg.monthlyFee)} / tháng`;
-            document.getElementById('p-qr-bank-title').textContent = `Quét mã QR • ${cfg.bankName}`;
-            document.getElementById('p-qr-owner').textContent = cfg.accountOwner;
-            document.getElementById('p-qr-acc-num').textContent = cfg.accountNumber;
+            document.getElementById('p-tuition-fee-label').textContent = `Học phí: ${formatVnd(cfg.monthlyFee)} / tháng`;
+            document.getElementById('p-qr-bank-title').textContent = 'Quét mã QR chuyển khoản học phí';
+            const qrAmountEl = document.getElementById('p-qr-amount-highlight');
+            if (qrAmountEl) qrAmountEl.textContent = `Học phí: ${formatVnd(cfg.monthlyFee)}`;
             document.getElementById('p-transfer-note').textContent = `${s.code} HP THANG 11`;
 
             const qrImg = document.getElementById('p-vietqr-img');
-            const fallbackVietQrUrl = `https://img.vietqr.io/image/MB-${encodeURIComponent(cfg.accountNumber)}-compact2.png?amount=${cfg.monthlyFee}&addInfo=${encodeURIComponent(s.code + ' HP THANG 11')}`;
+            const fallbackVietQrUrl = `https://img.vietqr.io/image/MB-${encodeURIComponent(cfg.accountNumber || '0901234567')}-compact2.png?amount=${cfg.monthlyFee}&addInfo=${encodeURIComponent(s.code + ' HP THANG 11')}`;
             qrImg.src = cfg.customQrImage ? cfg.customQrImage : fallbackVietQrUrl;
             qrImg.onerror = () => { qrImg.src = fallbackVietQrUrl; };
 
@@ -1500,29 +1760,160 @@
         function renderCoachStudents() {
             const list = Object.values(db.students);
             document.getElementById('c-total-students').textContent = `Tổng số: ${list.length} võ sinh`;
-            document.getElementById('c-students-list').innerHTML = list.map(s => `
-                <div class="bg-white p-3 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${s.photo || DEFAULT_AVATAR_SVG}" onerror="this.src=DEFAULT_AVATAR_SVG" class="w-11 h-14 rounded-xl object-cover bg-slate-100 shrink-0">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-karate-navy text-amber-400">${s.code}</span>
-                                <span class="text-[10px] font-bold text-slate-400">${s.dob}</span>
-                            </div>
-                            <p class="text-xs font-extrabold text-karate-navy truncate mt-0.5">${s.name}</p>
-                            <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md ${s.belt.colorClass} text-white text-[10px] font-bold">${s.belt.title}</span>
-                        </div>
+            if (!list.length) {
+                document.getElementById('c-students-list').innerHTML = `
+                    <div class="bg-white p-6 rounded-3xl border border-dashed border-slate-300 text-center space-y-2">
+                        <p class="text-xs font-bold text-slate-500">Chưa có võ sinh nào trong danh sách.</p>
+                        <button onclick="openModal('modal-add-student')" class="px-4 py-2 bg-karate-red text-white text-xs font-extrabold rounded-xl">+ Thêm Võ Sinh Đầu Tiên</button>
                     </div>
-                    <button onclick="openParentPreview('${s.code}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-karate-navy text-[11px] font-extrabold shrink-0">
-                        Xem hồ sơ
-                    </button>
+                `;
+                return;
+            }
+            document.getElementById('c-students-list').innerHTML = list.map(s => `
+                <div class="bg-white p-3 rounded-3xl shadow-sm border border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${s.photo || DEFAULT_AVATAR_SVG}" onerror="this.src=DEFAULT_AVATAR_SVG" class="w-11 h-14 rounded-xl object-cover bg-slate-100 shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-karate-navy text-amber-400">${s.code}</span>
+                                    <span class="text-[10px] font-bold text-slate-400">${s.dob}</span>
+                                </div>
+                                <p class="text-xs font-extrabold text-karate-navy truncate mt-0.5">${s.name}</p>
+                                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md ${s.belt.colorClass} text-white text-[10px] font-bold">${s.belt.title}</span>
+                            </div>
+                        </div>
+                        <button onclick="openParentPreview('${s.code}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-karate-navy text-[11px] font-extrabold shrink-0">
+                            Xem hồ sơ
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                        <button onclick="openEditStudentModal('${s.code}')" class="py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/70 text-[11px] font-extrabold transition">
+                            ✎ Cập nhật / Thăng đai
+                        </button>
+                        <button onclick="openDeleteStudentModal('${s.code}')" class="py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-[11px] font-extrabold transition">
+                            ✕ Xóa võ sinh
+                        </button>
+                    </div>
                 </div>
             `).join('');
         }
 
         function openParentPreview(code) {
+            isCoachViewingStudent = true;
             activeStudentCode = code;
+            activeParentTab = 'profile';
             enterParentPortal();
+        }
+
+        function openEditStudentModal(code) {
+            loadState();
+            const s = db.students[code];
+            if (!s) return;
+            editedPhotoDataUrl = null;
+            document.getElementById('edit-st-code').value = s.code;
+            document.getElementById('edit-st-code-label').textContent = `Mã định danh: ${s.code}`;
+            document.getElementById('edit-st-preview').src = s.photo || DEFAULT_AVATAR_SVG;
+            document.getElementById('edit-st-name').value = s.name;
+            document.getElementById('edit-st-dob').value = s.dob;
+            document.getElementById('edit-st-height').value = s.height || 140;
+            document.getElementById('edit-st-weight').value = s.weight || 35;
+            document.getElementById('edit-st-branch').value = s.branch || 'Karate Nam Hà - Cơ sở 1';
+            document.getElementById('edit-st-pass').value = s.password || '123456';
+
+            const beltSel = document.getElementById('edit-st-belt');
+            const targetBeltVal = `${s.belt.title}|${s.belt.colorClass}`;
+            if ([...beltSel.options].some(o => o.value === targetBeltVal)) {
+                beltSel.value = targetBeltVal;
+            }
+            const ageSel = document.getElementById('edit-st-age');
+            if ([...ageSel.options].some(o => o.value === s.ageGroup)) {
+                ageSel.value = s.ageGroup;
+            }
+            openModal('modal-edit-student');
+        }
+
+        function previewEditStudentPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 220, 0.65, dataUrl => {
+                editedPhotoDataUrl = dataUrl;
+                document.getElementById('edit-st-preview').src = dataUrl;
+            });
+        }
+
+        function handleEditStudent(e) {
+            e.preventDefault();
+            loadState();
+            const code = document.getElementById('edit-st-code').value;
+            const s = db.students[code];
+            if (!s) return;
+
+            const newName = document.getElementById('edit-st-name').value.trim();
+            const newDob = document.getElementById('edit-st-dob').value.trim();
+            const newHeight = parseFloat(document.getElementById('edit-st-height').value) || s.height || 140;
+            const newWeight = parseFloat(document.getElementById('edit-st-weight').value) || s.weight || 35;
+            const [newBeltTitle, newBeltColor] = document.getElementById('edit-st-belt').value.split('|');
+            const newAge = document.getElementById('edit-st-age').value;
+            const newBranch = document.getElementById('edit-st-branch').value.trim() || 'Karate Nam Hà - Cơ sở 1';
+            const newPass = document.getElementById('edit-st-pass').value.trim() || '123456';
+
+            if (s.height !== newHeight || s.weight !== newWeight) {
+                if (!s.bodyHistory) s.bodyHistory = [];
+                s.bodyHistory.unshift({
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    height: newHeight,
+                    weight: newWeight
+                });
+            }
+
+            if (s.belt.title !== newBeltTitle) {
+                s.beltHistory.unshift({
+                    belt: newBeltTitle,
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    score: 'HLV cập nhật'
+                });
+            }
+
+            s.name = newName;
+            s.dob = newDob;
+            s.height = newHeight;
+            s.weight = newWeight;
+            s.belt = { title: newBeltTitle, colorClass: newBeltColor };
+            s.ageGroup = newAge;
+            s.branch = newBranch;
+            s.password = newPass;
+            if (editedPhotoDataUrl) {
+                s.photo = editedPhotoDataUrl;
+            }
+
+            saveState(true);
+            editedPhotoDataUrl = null;
+            closeModal('modal-edit-student');
+            renderCoachAll();
+            showToast(`Đã cập nhật hồ sơ & chỉ số BMI em ${newName}!`);
+        }
+
+        function openDeleteStudentModal(code) {
+            loadState();
+            const s = db.students[code];
+            if (!s) return;
+            document.getElementById('del-st-code').value = code;
+            document.getElementById('del-st-desc').textContent = `Bạn có chắc chắn muốn xóa vĩnh viễn võ sinh "${s.name}" (${s.code}) khỏi hệ thống không?`;
+            openModal('modal-delete-student');
+        }
+
+        function confirmDeleteStudent() {
+            loadState();
+            const code = document.getElementById('del-st-code').value;
+            const s = db.students[code];
+            if (!s) return closeModal('modal-delete-student');
+            const deletedName = s.name;
+            delete db.students[code];
+            saveState(true);
+            closeModal('modal-delete-student');
+            renderCoachAll();
+            showToast(`Đã xóa võ sinh ${deletedName} (${code})!`);
         }
 
         function previewStudentPhoto(e) {
@@ -1562,15 +1953,21 @@
                 belt: { title: beltTitle, colorClass: beltColor },
                 beltHistory: [{ belt: beltTitle, date: new Date().toLocaleDateString('vi-VN'), score: 'Nhận lớp' }],
                 medals: [],
-                attendance: { present: 1, excused: 0, absent: 0, days: { 27: 'present' } },
+                attendance: {
+                    present: 1,
+                    excused: 0,
+                    absent: 0,
+                    days: { 27: 'present' },
+                    monthlyRecords: { '2026-11': { 27: 'present' } }
+                },
                 tuitionPaid: false,
                 tuitionHistory: [],
                 exam: {
-                    prevLabel: 'Đầu khóa',
+                    prevLabel: 'Đầu vào',
                     currLabel: 'Kỳ T11/2026',
-                    prev: { pushup: 15, situp: 18, jump: 140, kata: 7.5, kumite: 7.5 },
-                    curr: { pushup: 20, situp: 24, jump: 152, kata: 8.2, kumite: 8.0 },
-                    comment: 'Võ sinh mới nhập môn, tinh thần kỷ luật tốt.'
+                    prev: { pushup: 10, situp: 12, jump: 130, kata: 7.0, kumite: 7.0 },
+                    curr: { pushup: 14, situp: 16, jump: 140, kata: 7.5, kumite: 7.5 },
+                    comment: 'Võ sinh mới nhập môn, tinh thần tập luyện nghiêm túc.'
                 }
             };
 
@@ -1584,15 +1981,46 @@
             showToast(`Đã thêm võ sinh ${name} (${code})!`);
         }
 
+        function getCoachSelectedAttendanceDate() {
+            const monthInput = document.getElementById('c-att-month-picker');
+            const daySelect = document.getElementById('c-att-day-picker');
+            const val = (monthInput && monthInput.value) || '2026-11';
+            const [yStr, mStr] = val.split('-');
+            const year = parseInt(yStr, 10) || 2026;
+            const month = parseInt(mStr, 10) || 11;
+            const daysInMonth = new Date(year, month, 0).getDate();
+
+            if (daySelect && daySelect.options.length !== daysInMonth) {
+                const prevDay = parseInt(daySelect.value, 10) || 27;
+                let opts = '';
+                for (let d = 1; d <= daysInMonth; d++) {
+                    opts += `<option value="${d}">Ngày ${String(d).padStart(2, '0')}/${String(month).padStart(2, '0')}</option>`;
+                }
+                daySelect.innerHTML = opts;
+                daySelect.value = String(Math.min(prevDay, daysInMonth));
+            }
+            const day = parseInt((daySelect && daySelect.value) || '27', 10);
+            return { year, month, day };
+        }
+
+        function onCoachAttendanceDateChange() {
+            const daySelect = document.getElementById('c-att-day-picker');
+            if (daySelect) daySelect.innerHTML = '';
+            renderCoachAttendance();
+        }
+
         function renderCoachAttendance() {
+            const { year, month, day } = getCoachSelectedAttendanceDate();
             const list = Object.values(db.students);
             document.getElementById('c-attendance-list').innerHTML = list.map(s => {
-                const todayStatus = s.attendance.days[27] || 'present';
+                const daysMap = ensureStudentMonthlyAttendance(s, year, month);
+                const todayStatus = daysMap[day] || '';
+                const presentCount = Object.values(daysMap).filter(v => v === 'present').length;
                 return `
                     <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-karate-navy truncate">${s.name}</p>
-                            <p class="text-[10px] text-slate-500">${s.code} • Có mặt: ${s.attendance.present} buổi</p>
+                            <p class="text-[10px] text-slate-500">${s.code} • Tháng ${month}: ${presentCount} buổi</p>
                         </div>
                         <div class="flex gap-1 shrink-0">
                             <button onclick="setStudentAttendance('${s.code}', 'present')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${todayStatus === 'present' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}">Có mặt</button>
@@ -1606,49 +2034,49 @@
 
         function setStudentAttendance(code, status) {
             loadState();
+            const { year, month, day } = getCoachSelectedAttendanceDate();
             const s = db.students[code];
-            const prev = s.attendance.days[27];
-            if (prev === 'present') s.attendance.present = Math.max(0, s.attendance.present - 1);
-            if (prev === 'excused') s.attendance.excused = Math.max(0, s.attendance.excused - 1);
-            if (prev === 'absent') s.attendance.absent = Math.max(0, s.attendance.absent - 1);
-
-            s.attendance.days[27] = status;
-            if (status === 'present') s.attendance.present++;
-            if (status === 'excused') s.attendance.excused++;
-            if (status === 'absent') s.attendance.absent++;
-
+            const daysMap = ensureStudentMonthlyAttendance(s, year, month);
+            daysMap[day] = status;
+            if (year === 2026 && month === 11) {
+                s.attendance.days = { ...daysMap };
+            }
             saveState(true);
             renderCoachAttendance();
-            showToast(`Đã điểm danh ${s.name}`);
+            showToast(`Đã điểm danh ${s.name} ngày ${day}/${month}`);
         }
 
         function markAllPresent() {
             loadState();
+            const { year, month, day } = getCoachSelectedAttendanceDate();
             Object.keys(db.students).forEach(code => {
                 const s = db.students[code];
-                const prev = s.attendance.days[27];
-                if (prev !== 'present') {
-                    if (prev === 'excused') s.attendance.excused = Math.max(0, s.attendance.excused - 1);
-                    if (prev === 'absent') s.attendance.absent = Math.max(0, s.attendance.absent - 1);
-                    s.attendance.days[27] = 'present';
-                    s.attendance.present++;
+                const daysMap = ensureStudentMonthlyAttendance(s, year, month);
+                daysMap[day] = 'present';
+                if (year === 2026 && month === 11) {
+                    s.attendance.days = { ...daysMap };
                 }
             });
             saveState(true);
             renderCoachAttendance();
-            showToast('Đã điểm danh Có mặt toàn bộ lớp!');
+            showToast(`Đã điểm danh Có mặt toàn bộ lớp ngày ${day}/${month}!`);
         }
 
         // --- QUẢN LÝ HỌC PHÍ & ẢNH QR CHUYỂN KHOẢN ---
         function handleQrImageUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
-            compressImageFile(file, 280, 0.65, dataUrl => {
+            compressImageFile(file, 320, 0.75, dataUrl => {
                 loadState();
+                const currentFeeInput = document.getElementById('cfg-tuition-fee');
+                if (currentFeeInput && currentFeeInput.value.trim()) {
+                    db.paymentConfig.monthlyFee = parseFormattedNumber(currentFeeInput.value) || db.paymentConfig.monthlyFee;
+                }
                 pendingQrImageDataUrl = dataUrl;
                 db.paymentConfig.customQrImage = dataUrl;
                 saveState(true);
                 renderCoachTuition();
+                showToast('Đã cập nhật ảnh QR & thông tin học phí!');
             });
             e.target.value = '';
         }
@@ -1659,16 +2087,15 @@
             db.paymentConfig.customQrImage = '';
             saveState(true);
             renderCoachTuition();
-            showToast('Đã khôi phục mã VietQR tự động!');
+            showToast('Đã xóa ảnh QR tải lên!');
         }
 
         function saveQrSettings(e) {
             e.preventDefault();
             loadState();
-            db.paymentConfig.bankName = document.getElementById('cfg-bank-name').value.trim();
-            db.paymentConfig.accountNumber = document.getElementById('cfg-bank-acc').value.trim();
-            db.paymentConfig.accountOwner = document.getElementById('cfg-bank-owner').value.trim().toUpperCase();
-            db.paymentConfig.monthlyFee = parseInt(document.getElementById('cfg-tuition-fee').value, 10) || 800000;
+            const feeVal = parseFormattedNumber(document.getElementById('cfg-tuition-fee').value);
+            if (feeVal <= 0) return showToast('Vui lòng nhập số tiền học phí hợp lệ!', true);
+            db.paymentConfig.monthlyFee = feeVal;
             if (pendingQrImageDataUrl !== null) {
                 db.paymentConfig.customQrImage = pendingQrImageDataUrl;
             }
@@ -1678,16 +2105,13 @@
 
         function renderCoachTuition() {
             const cfg = db.paymentConfig || defaultDatabase.paymentConfig;
-            document.getElementById('cfg-bank-name').value = cfg.bankName;
-            document.getElementById('cfg-bank-acc').value = cfg.accountNumber;
-            document.getElementById('cfg-bank-owner').value = cfg.accountOwner;
-            document.getElementById('cfg-tuition-fee').value = cfg.monthlyFee;
+            document.getElementById('cfg-tuition-fee').value = formatNumberWithCommas(cfg.monthlyFee);
 
             const activeQr = pendingQrImageDataUrl !== null ? pendingQrImageDataUrl : cfg.customQrImage;
             const previewImg = document.getElementById('c-qr-preview-img');
             const badge = document.getElementById('c-qr-type-badge');
             const resetBtn = document.getElementById('c-qr-reset-btn');
-            const fallbackUrl = `https://img.vietqr.io/image/MB-${encodeURIComponent(cfg.accountNumber)}-compact2.png?amount=${cfg.monthlyFee}&addInfo=HP%20KARATE%20NAM%20HA`;
+            const fallbackUrl = `https://img.vietqr.io/image/MB-${encodeURIComponent(cfg.accountNumber || '0901234567')}-compact2.png?amount=${cfg.monthlyFee}&addInfo=HP%20KARATE%20NAM%20HA`;
 
             if (activeQr) {
                 previewImg.src = activeQr;
@@ -1696,7 +2120,7 @@
                 resetBtn.classList.remove('hidden');
             } else {
                 previewImg.src = fallbackUrl;
-                badge.textContent = 'VietQR tự động';
+                badge.textContent = 'QR mặc định';
                 badge.className = 'px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold';
                 resetBtn.classList.add('hidden');
             }
@@ -1781,7 +2205,7 @@
             try {
                 const iconSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%230F172A'/><rect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23F59E0B' stroke-width='16'/><text x='256' y='285' fill='%23FFFFFF' font-family='sans-serif' font-weight='900' font-size='155' text-anchor='middle'>KNH</text><text x='256' y='375' fill='%23F59E0B' font-family='sans-serif' font-weight='800' font-size='44' text-anchor='middle'>KARATE NAM HÀ</text></svg>";
                 const manifestObj = {
-                    name: "Karate Nam Hà - Quản Lý Võ Sinh & Học Phí",
+                    name: "Karate Nam Hà - Quản Lý Võ Sinh",
                     short_name: "Karate Nam Hà",
                     start_url: "./",
                     scope: "./",
